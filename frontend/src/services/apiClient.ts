@@ -8,7 +8,6 @@ if (!baseURL) {
   throw new Error('VITE_API_BASE_URL is missing. Copy .env.example to .env and restart Vite.')
 }
 
-/** Cookies and CSRF are not needed, because the API identifies the user by a Bearer token. */
 export const apiClient = axios.create({
   baseURL,
   timeout: 15_000,
@@ -17,7 +16,6 @@ export const apiClient = axios.create({
 
 let sessionExpiredHandler: (() => void) | null = null
 
-/** Runs the handler when the API rejects the current token. Returns a function that removes it. */
 export const onSessionExpired = (handler: () => void): (() => void) => {
   sessionExpiredHandler = handler
 
@@ -54,6 +52,5 @@ apiClient.interceptors.response.use(undefined, (error: unknown) => {
     sessionExpiredHandler?.()
   }
 
-  // A cancelled request is not a failure, so callers can still recognise it.
   return Promise.reject(isCancel(error) ? error : toApiError(error))
 })

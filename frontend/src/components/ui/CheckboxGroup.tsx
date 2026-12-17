@@ -3,11 +3,9 @@ import { useId } from 'react'
 interface CheckboxGroupProps {
   label: string
   options: { value: number; label: string }[]
-  /** The chosen option values. */
   value: number[]
   onChange: (value: number[]) => void
   error?: string
-  /** Shown instead of the options when there are none. */
   emptyText: string
 }
 

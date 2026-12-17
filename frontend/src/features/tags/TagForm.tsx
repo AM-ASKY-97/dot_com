@@ -9,14 +9,11 @@ interface TagFormProps {
   initialValues: TagFormValues
   label: string
   submitLabel: string
-  /** Where Cancel goes. Without it there is no Cancel. */
   cancelTo?: string
   onSubmit: (values: TagFormValues) => Promise<void>
-  /** Empties the form after saving, so that another tag can be added. */
   resetOnSuccess?: boolean
 }
 
-/** Used to create and to edit a tag. */
 export function TagForm({
   initialValues,
   label,

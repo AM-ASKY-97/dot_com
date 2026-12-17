@@ -11,11 +11,6 @@ class ProjectSeeder extends Seeder
 {
     private const int TOTAL = 5;
 
-    /**
-     * Top up to the target number of projects. Requires UserSeeder.
-     *
-     * Owners are cycled rather than random, so every user owns a project.
-     */
     public function run(): void
     {
         $ownerIds = User::orderBy('id')->pluck('id');

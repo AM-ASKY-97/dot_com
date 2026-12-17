@@ -5,9 +5,7 @@ interface StatCardProps {
   icon: LucideIcon
   label: string
   description: string
-  /** Leave out while loading. The card keeps its size, so the page does not jump. */
   value?: number
-  /** The page that lists what is counted. */
   to: string
 }
 

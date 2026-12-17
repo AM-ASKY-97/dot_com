@@ -12,17 +12,12 @@ use Illuminate\Validation\Rule;
 
 class StoreTaskRequest extends FormRequest
 {
-    /**
-     * TaskPolicy has already checked access in the controller middleware.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * The project is not accepted here, because it always comes from the URL.
-     *
      * @return array<string, array<int, ValidationRule|string>>
      */
     public function rules(): array

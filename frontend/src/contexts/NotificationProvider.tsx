@@ -5,7 +5,6 @@ import { NotificationContext } from './NotificationContext'
 const VISIBLE_MS = 6000
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
-  // An object, so that showing the same text twice restarts the timer.
   const [notification, setNotification] = useState<{ message: string } | null>(null)
 
   const notify = useCallback((message: string) => setNotification({ message }), [])

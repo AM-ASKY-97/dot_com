@@ -14,7 +14,6 @@ const NAV_ITEMS = [
 const ITEM_CLASS = 'flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors'
 const IDLE_CLASS = 'text-muted hover:bg-canvas hover:text-ink'
 
-/** The links shown in both the desktop sidebar and the mobile menu. */
 export function SidebarNav() {
   const { logout } = useAuth()
   const [isLoggingOut, setIsLoggingOut] = useState(false)

@@ -20,7 +20,6 @@ const EMPTY_TASK: TaskFormValues = {
   tags: [],
 }
 
-/** Loading the project first means that only its owner gets to see the form. */
 export function CreateTaskPage() {
   const { projectId = '' } = useParams()
   const navigate = useNavigate()

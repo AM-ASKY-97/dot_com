@@ -12,18 +12,15 @@ interface TaskFilterBarProps {
   onChange: (filters: TaskFilters) => void
 }
 
-/** Every change goes back to the first page, because the old page may no longer exist. */
 export function TaskFilterBar({ filters, onChange }: TaskFilterBarProps) {
   const [search, setSearch] = useState(filters.search ?? '')
   const [appliedSearch, setAppliedSearch] = useState(filters.search)
 
-  // Keeps the text box correct when the URL changes in another way, such as "Clear filters".
   if (filters.search !== appliedSearch) {
     setAppliedSearch(filters.search)
     setSearch(filters.search ?? '')
   }
 
-  // Runs the chosen values through the same checks as values from the URL.
   const changeFilter = (name: 'status' | 'priority', value: string) =>
     onChange({ ...filters, page: 1, [name]: readFilters(new URLSearchParams({ [name]: value }))[name] })
 

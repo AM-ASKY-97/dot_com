@@ -9,7 +9,6 @@ import type { LoginValues } from './types'
 
 const INITIAL_VALUES: LoginValues = { email: '', password: '' }
 
-/** GuestRoute opens the right page once the user is logged in. */
 export function LoginPage() {
   const { login, endedBy } = useAuth()
   const { state } = useLocation()

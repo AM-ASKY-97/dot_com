@@ -30,7 +30,6 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // Returning null leaves the exception to Laravel.
         $exceptions->render(function (Throwable $exception, Request $request): ?JsonResponse {
             if (! $request->is('api/*') || $exception instanceof HttpResponseException) {
                 return null;

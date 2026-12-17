@@ -3,7 +3,6 @@ import type { Tag } from '../../types'
 import type { ApiResponse } from '../../types/api'
 import type { TagFormValues } from './types'
 
-/** Every tag, sorted by name. */
 export const fetchTags = async (signal?: AbortSignal): Promise<Tag[]> => {
   const { data } = await apiClient.get<ApiResponse<Tag[]>>('/tags', { signal })
 

@@ -26,7 +26,6 @@ export function EditTaskPage() {
 
 const detailsPath = (task: Task) => `/projects/${task.project_id}/tasks/${task.id}`
 
-/** The assigned user can open the task, so the API does not answer with a 403 here. */
 function OwnerOnly({ task }: { task: Task }) {
   return (
     <EmptyState

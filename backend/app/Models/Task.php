@@ -19,8 +19,6 @@ class Task extends Model
     use HasFactory, SoftDeletes;
 
     /**
-     * Mirrors the database defaults, so a new task has them before it is reloaded.
-     *
      * @var array<string, mixed>
      */
     protected $attributes = [

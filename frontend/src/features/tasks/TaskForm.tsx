@@ -15,12 +15,10 @@ import type { TaskFormOptions, TaskFormValues } from './types'
 interface TaskFormProps {
   initialValues: TaskFormValues
   submitLabel: string
-  /** Where Cancel goes. */
   cancelTo: string
   onSubmit: (values: TaskFormValues) => Promise<void>
 }
 
-/** Used to create and to edit a task. Loads the users and tags first. */
 export function TaskForm(props: TaskFormProps) {
   const { data: options, error, reload } = useApiQuery(fetchTaskFormOptions)
 
@@ -43,7 +41,6 @@ function TaskFields({
     onSubmit,
   })
 
-  // The email tells two people with the same name apart.
   const userOptions = options.users.map((user) => ({ value: user.id, label: `${user.name} (${user.email})` }))
   const tagOptions = options.tags.map((tag) => ({ value: tag.id, label: tag.name }))
 

@@ -9,9 +9,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreProjectRequest extends FormRequest
 {
-    /**
-     * Any logged in user can create a project. For updates, ProjectPolicy has already checked ownership.
-     */
     public function authorize(): bool
     {
         return true;

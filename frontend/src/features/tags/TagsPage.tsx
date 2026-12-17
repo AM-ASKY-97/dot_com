@@ -14,7 +14,6 @@ import type { TagFormValues } from './types'
 
 const EMPTY_TAG: TagFormValues = { name: '' }
 
-/** Tags are shared, so every logged in user can manage all of them. */
 export function TagsPage() {
   const notify = useNotify()
   const { data: tags, error, isLoading, reload } = useApiQuery(fetchTags)

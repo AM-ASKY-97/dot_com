@@ -1,9 +1,7 @@
 import { isAxiosError } from 'axios'
 import type { ApiErrorResponse, ValidationErrors } from '../types/api'
 
-/** The one error type that API calls throw. */
 export class ApiError extends Error {
-  /** Null when the server could not be reached. */
   readonly status: number | null
   readonly fieldErrors: ValidationErrors
 
@@ -15,7 +13,6 @@ export class ApiError extends Error {
   }
 }
 
-/** Replaces API messages that do not tell the user what to do next. */
 const STATUS_MESSAGES: Partial<Record<number, string>> = {
   403: 'You do not have permission to do this. Ask the project owner for access.',
   429: 'Too many attempts. Wait one minute and try again.',

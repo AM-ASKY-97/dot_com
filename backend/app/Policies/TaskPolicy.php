@@ -8,9 +8,6 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 
-/**
- * The project owner manages its tasks. The assignee can only view a task and change its status.
- */
 class TaskPolicy
 {
     public function viewAny(User $user, Project $project): bool

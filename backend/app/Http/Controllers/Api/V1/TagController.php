@@ -13,9 +13,6 @@ use App\Services\TagService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 
-/**
- * Tags are shared, so any logged in user can manage them and there is no policy.
- */
 class TagController extends Controller
 {
     public function __construct(private readonly TagService $tagService) {}

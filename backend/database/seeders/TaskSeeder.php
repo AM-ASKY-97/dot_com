@@ -13,11 +13,6 @@ class TaskSeeder extends Seeder
 {
     private const int TOTAL = 30;
 
-    /**
-     * Top up to the target number of tasks. Requires UserSeeder, ProjectSeeder and TagSeeder.
-     *
-     * Projects are cycled, so each one gets tasks; about one task in five stays unassigned.
-     */
     public function run(): void
     {
         $projectIds = Project::orderBy('id')->pluck('id');

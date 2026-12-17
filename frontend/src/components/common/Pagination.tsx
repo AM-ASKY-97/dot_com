@@ -2,7 +2,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '../ui/Button'
 
 interface PaginationProps {
-  /** The requested page, which may still be loading. Quick clicks then move on correctly. */
   page: number
   lastPage: number
   onPageChange: (page: number) => void

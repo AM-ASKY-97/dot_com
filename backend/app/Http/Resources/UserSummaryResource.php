@@ -9,8 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Only what is needed to choose a user from a list, so the phone number is left out.
- *
  * @mixin User
  */
 class UserSummaryResource extends JsonResource

@@ -37,9 +37,6 @@ class TagService
         return $this->tags->update($tag, $attributes);
     }
 
-    /**
-     * Detaches the tag from its tasks and deletes it together, or does neither.
-     */
     public function deleteTag(Tag $tag): void
     {
         DB::transaction(function () use ($tag): void {

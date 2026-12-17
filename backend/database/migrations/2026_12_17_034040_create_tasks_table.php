@@ -22,7 +22,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            // Both also serve as the index their leading foreign key needs.
             $table->index(['project_id', 'status']);
             $table->index(['assigned_to', 'status']);
         });

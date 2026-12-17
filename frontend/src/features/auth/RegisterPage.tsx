@@ -15,7 +15,6 @@ const INITIAL_VALUES: RegisterValues = {
   password_confirmation: '',
 }
 
-/** GuestRoute opens the right page once the user is registered, because that also logs them in. */
 export function RegisterPage() {
   const { register } = useAuth()
   const { state } = useLocation()

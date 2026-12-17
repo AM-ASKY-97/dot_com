@@ -40,7 +40,6 @@ function TaskDetails({ task, isOwner, onUpdated }: TaskDetailsProps) {
 
   return (
     <>
-      {/* The assigned user may not open the project page. */}
       {isOwner ? <BackLink to={projectPath}>{projectName}</BackLink> : <BackLink to="/my-tasks">My Tasks</BackLink>}
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -83,7 +82,6 @@ function TaskDetails({ task, isOwner, onUpdated }: TaskDetailsProps) {
   )
 }
 
-/** For the project owner only. The API checks this again. */
 function TaskActions({ task }: { task: Task }) {
   const navigate = useNavigate()
   const notify = useNotify()

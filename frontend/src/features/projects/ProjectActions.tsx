@@ -11,7 +11,6 @@ interface ProjectActionsProps {
   onDeleted: () => void
 }
 
-/** Edit and delete, shown only to the owner. The API checks ownership again. */
 export function ProjectActions({ project, onDeleted }: ProjectActionsProps) {
   const { user } = useAuth()
   const notify = useNotify()

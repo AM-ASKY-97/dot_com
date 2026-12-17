@@ -15,7 +15,6 @@ export interface PaginatedResponse<T> extends ApiResponse<T[]> {
   meta: Pagination
 }
 
-/** Messages keyed by field name, for example { email: ['The email field is required.'] }. */
 export type ValidationErrors = Record<string, string[]>
 
 export interface ApiErrorResponse {

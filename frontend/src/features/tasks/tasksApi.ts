@@ -19,7 +19,6 @@ export const fetchProjectTasks = async (
   return data
 }
 
-/** The tasks assigned to the logged in user, from every project. */
 export const fetchMyTasks = async (
   filters: TaskFilters,
   signal?: AbortSignal,
@@ -47,7 +46,6 @@ export const updateTask = async (task: Task, values: TaskFormValues): Promise<Ta
   return data.data
 }
 
-/** The only change an assigned user may make, so it has its own endpoint. */
 export const updateTaskStatus = async (taskId: number, status: TaskStatus): Promise<Task> => {
   const { data } = await apiClient.patch<ApiResponse<Task>>(`/tasks/${taskId}/status`, { status })
 
@@ -58,7 +56,6 @@ export const deleteTask = async (task: Task): Promise<void> => {
   await apiClient.delete(taskUrl(task.project_id, task.id))
 }
 
-/** The users and tags that can be chosen in the task form. */
 export const fetchTaskFormOptions = async (signal?: AbortSignal): Promise<TaskFormOptions> => {
   const [users, tags] = await Promise.all([
     apiClient.get<ApiResponse<UserSummary[]>>('/users', { signal }),

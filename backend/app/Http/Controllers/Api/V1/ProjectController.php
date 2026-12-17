@@ -23,8 +23,6 @@ class ProjectController extends Controller implements HasMiddleware
     public function __construct(private readonly ProjectService $projectService) {}
 
     /**
-     * ProjectPolicy runs as middleware, so a user without access gets 403 before any input is validated.
-     *
      * @return array<int, Middleware>
      */
     public static function middleware(): array

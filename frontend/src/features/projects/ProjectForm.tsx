@@ -9,12 +9,10 @@ import type { ProjectFormValues } from './types'
 interface ProjectFormProps {
   initialValues: ProjectFormValues
   submitLabel: string
-  /** Where Cancel goes. */
   cancelTo: string
   onSubmit: (values: ProjectFormValues) => Promise<void>
 }
 
-/** Used to create and to edit a project. */
 export function ProjectForm({ initialValues, submitLabel, cancelTo, onSubmit }: ProjectFormProps) {
   const { formRef, field, handleSubmit, isSubmitting, formError } = useApiForm({ initialValues, onSubmit })
 

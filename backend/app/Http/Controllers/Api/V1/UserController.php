@@ -10,9 +10,6 @@ use App\Services\UserService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 
-/**
- * Any logged in user can list the users, because a task can be assigned to anyone.
- */
 class UserController extends Controller
 {
     public function __construct(private readonly UserService $userService) {}

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 interface EmptyStateProps {
   title: string
   description?: string
-  /** Usually a button that creates the first item. */
   action?: ReactNode
 }
 

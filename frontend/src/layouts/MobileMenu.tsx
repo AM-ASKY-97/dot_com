@@ -2,14 +2,12 @@ import { X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { SidebarNav } from './SidebarNav'
 
-/** The width where Tailwind's "lg" starts and the normal sidebar appears. */
 const DESKTOP_QUERY = '(min-width: 64rem)'
 
 interface MobileMenuProps {
   onClose: () => void
 }
 
-/** Render it only while open. The native dialog element keeps focus inside and closes on Escape. */
 export function MobileMenu({ onClose }: MobileMenuProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
@@ -38,7 +36,6 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
         }
       }}
       onClick={(event) => {
-        // The content covers the whole dialog, so only a click on the backdrop has the dialog as target.
         if (event.target === event.currentTarget) {
           event.currentTarget.close()
         }

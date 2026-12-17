@@ -14,7 +14,6 @@ export function CreateProjectPage() {
     const project = await createProject(values)
 
     notify('Project created.')
-    // Replaces the form in the history, so the back button does not return to it.
     void navigate(`/projects/${project.id}`, { replace: true })
   }
 

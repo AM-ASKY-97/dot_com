@@ -4,7 +4,6 @@ import { useApiQuery } from '../../hooks/useApiQuery'
 import { useAuth } from '../../hooks/useAuth'
 import { fetchTask } from './tasksApi'
 
-/** The task from the URL, and whether the logged in user owns its project. */
 export function useTask() {
   const { projectId = '', taskId = '' } = useParams()
   const { user } = useAuth()

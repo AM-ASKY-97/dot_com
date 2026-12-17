@@ -16,8 +16,6 @@ class UpdateTagRequest extends FormRequest
     }
 
     /**
-     * The tag being updated is ignored, so saving it with its own name is not a duplicate.
-     *
      * @return array<string, array<int, ValidationRule|string>>
      */
     public function rules(): array

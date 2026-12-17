@@ -23,7 +23,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => onSessionExpired(() => setState({ status: 'guest', endedBy: 'expiry' })), [])
 
-  // After a page refresh the token is still there, so ask the API who it belongs to.
   useEffect(() => {
     if (!getAuthToken()) {
       return
@@ -35,7 +34,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .fetchCurrentUser(controller.signal)
       .then((user) => setState({ status: 'authenticated', user }))
       .catch((error: unknown) => {
-        // A rejected token was already handled by onSessionExpired.
         if (!controller.signal.aborted && getAuthToken()) {
           setState({ status: 'failed', error: toApiError(error) })
         }

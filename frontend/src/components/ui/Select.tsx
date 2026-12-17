@@ -9,7 +9,6 @@ export interface SelectOption {
 type SelectProps = FieldProps &
   Omit<ComponentProps<'select'>, 'className' | 'children' | 'multiple'> & {
     options: SelectOption[]
-    /** Adds an empty first choice, such as "Any status" or "Unassigned". */
     placeholder?: string
   }
 

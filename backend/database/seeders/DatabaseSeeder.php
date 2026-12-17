@@ -9,9 +9,6 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Parents come before the records that reference them.
-     */
     public function run(): void
     {
         $this->call([

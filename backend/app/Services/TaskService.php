@@ -48,10 +48,6 @@ class TaskService
     }
 
     /**
-     * Creates the task and its tag links together, or neither.
-     *
-     * The project always comes from the caller, never from the submitted attributes.
-     *
      * @param  array<string, mixed>  $attributes  Task columns, plus an optional "tags" list of tag IDs.
      */
     public function createTask(int $projectId, array $attributes): Task
@@ -64,8 +60,6 @@ class TaskService
     }
 
     /**
-     * Leaves the tags alone when "tags" is not sent, and removes them all when it is null or empty.
-     *
      * @param  array<string, mixed>  $attributes  Task columns, plus an optional "tags" list of tag IDs.
      */
     public function updateTask(Task $task, array $attributes): Task

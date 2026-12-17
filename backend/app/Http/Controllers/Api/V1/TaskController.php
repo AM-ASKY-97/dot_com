@@ -24,10 +24,6 @@ class TaskController extends Controller implements HasMiddleware
     public function __construct(private readonly TaskService $taskService) {}
 
     /**
-     * TaskPolicy runs as middleware, so a user without access gets 403 before any input is validated.
-     *
-     * myTasks needs no rule, because it only returns the tasks of the logged in user.
-     *
      * @return array<int, Middleware>
      */
     public static function middleware(): array
@@ -82,9 +78,6 @@ class TaskController extends Controller implements HasMiddleware
         return ApiResponse::success(TaskResource::make($task), 'Task updated successfully.');
     }
 
-    /**
-     * Passes on nothing but the status, whatever else the request contains.
-     */
     public function updateStatus(UpdateTaskStatusRequest $request, Task $task): JsonResponse
     {
         $task = $this->taskService->updateTaskStatus($task, $request->enum('status', TaskStatus::class));

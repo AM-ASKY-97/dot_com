@@ -22,17 +22,12 @@ class ProjectService
         return $this->projects->paginateForUser($user);
     }
 
-    /**
-     * The project with its owner, task counts and tasks, optionally only those with the given status.
-     */
     public function getProject(Project $project, ?TaskStatus $taskStatus = null): Project
     {
         return $this->projects->loadDetails($project, $taskStatus);
     }
 
     /**
-     * The owner always comes from the caller, never from the submitted attributes.
-     *
      * @param  array<string, mixed>  $attributes
      */
     public function createProject(int $ownerId, array $attributes): Project

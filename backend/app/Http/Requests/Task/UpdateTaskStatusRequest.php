@@ -11,9 +11,6 @@ use Illuminate\Validation\Rule;
 
 class UpdateTaskStatusRequest extends FormRequest
 {
-    /**
-     * TaskPolicy has already checked access in the controller middleware.
-     */
     public function authorize(): bool
     {
         return true;

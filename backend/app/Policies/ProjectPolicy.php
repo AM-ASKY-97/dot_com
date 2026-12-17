@@ -7,10 +7,6 @@ namespace App\Policies;
 use App\Models\Project;
 use App\Models\User;
 
-/**
- * Only the owner can access a project. Listing and creating need no rule here:
- * any logged in user may do both, and the list only contains their own projects.
- */
 class ProjectPolicy
 {
     public function view(User $user, Project $project): bool

@@ -4,7 +4,6 @@ export type TaskStatus = (typeof TASK_STATUSES)[number]
 export const TASK_PRIORITIES = ['low', 'medium', 'high'] as const
 export type TaskPriority = (typeof TASK_PRIORITIES)[number]
 
-/** What users can open, edit and delete. */
 export type ResourceName = 'project' | 'task' | 'tag'
 
 export interface User {
@@ -20,7 +19,6 @@ export interface Tag {
   name: string
 }
 
-/** Dates without a time, such as deadline, are "YYYY-MM-DD". Optional fields are only sent by some endpoints. */
 export interface Project {
   id: number
   user_id: number

@@ -52,8 +52,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Tasks inside the projects the user owns, whoever they are assigned to.
-     *
      * @return HasManyThrough<Task, Project, $this>
      */
     public function projectTasks(): HasManyThrough

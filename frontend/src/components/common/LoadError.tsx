@@ -8,13 +8,11 @@ interface LoadErrorProps {
   error: ApiError
   onRetry: () => void
   resource: ResourceName
-  /** Who may open it, shown after a 403. */
   accessRule?: string
   backTo: string
   backLabel: string
 }
 
-/** Trying again cannot help with a 403 or 404, so those offer a way back instead. */
 export function LoadError({ error, onRetry, resource, accessRule, backTo, backLabel }: LoadErrorProps) {
   if (error.status !== 403 && error.status !== 404) {
     return <ErrorMessage message={error.message} onRetry={onRetry} />

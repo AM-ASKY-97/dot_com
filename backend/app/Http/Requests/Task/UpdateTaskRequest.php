@@ -9,8 +9,6 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class UpdateTaskRequest extends StoreTaskRequest
 {
     /**
-     * The StoreTaskRequest rules, each applied only when its field is sent.
-     *
      * @return array<string, array<int, ValidationRule|string>>
      */
     public function rules(): array

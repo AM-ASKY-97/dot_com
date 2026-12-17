@@ -21,7 +21,6 @@ export function ProjectsPage() {
   const request = useCallback((signal: AbortSignal) => fetchProjects(page, signal), [page])
   const { data, error, isLoading, reload } = useApiQuery(request)
 
-  // Happens after deleting the only project on the last page.
   if (data && !isLoading && page > data.meta.last_page) {
     return <Navigate to={`?page=${data.meta.last_page}`} replace />
   }

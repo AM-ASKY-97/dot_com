@@ -21,7 +21,6 @@ export const createProject = async (values: ProjectFormValues): Promise<Project>
   return data.data
 }
 
-/** Fields that are left out keep their value. */
 export const updateProject = async (id: number, values: Partial<ProjectFormValues>): Promise<Project> => {
   const { data } = await apiClient.put<ApiResponse<Project>>(`/projects/${id}`, values)
 

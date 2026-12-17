@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('projects', function (Blueprint $table) {
             $table->id();
-            // A user who owns projects cannot be deleted: reassign or delete the projects first.
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
             $table->string('name', 150);
             $table->text('description')->nullable();

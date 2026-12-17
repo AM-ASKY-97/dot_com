@@ -6,13 +6,10 @@ import { useApiAction } from './useApiAction'
 interface ApiFormOptions<Values> {
   initialValues: Values
   onSubmit: (values: Values) => Promise<void>
-  /** Fields emptied after a failed request, such as passwords. The others keep what the user typed. */
   clearOnError?: (keyof Values)[]
-  /** Goes back to the initial values after saving, for a form that stays on the page. */
   resetOnSuccess?: boolean
 }
 
-/** The names of the values that a normal input can edit. */
 type TextField<Values> = {
   [Name in keyof Values]: Values[Name] extends string ? Name : never
 }[keyof Values] &
@@ -21,7 +18,6 @@ type TextField<Values> = {
 /** Laravel reports an error inside a list as "tags.0", which belongs to the field "tags". */
 const fieldOf = (errorKey: string): string => errorKey.split('.')[0]
 
-/** Form state for a request to the API, with validation errors shown under their own field. */
 export function useApiForm<Values extends object>({
   initialValues,
   onSubmit,
@@ -75,7 +71,6 @@ export function useApiForm<Values extends object>({
     setFieldErrors(Object.fromEntries(Object.entries(fieldErrors).filter(([key]) => fieldOf(key) !== name)))
   }
 
-  /** Props for an input, select or textarea. */
   const field = <Name extends TextField<Values>>(name: Name) => ({
     name,
     value: values[name],
@@ -84,14 +79,12 @@ export function useApiForm<Values extends object>({
       setValue(name, event.target.value),
   })
 
-  /** Props for a control that gives its new value directly, such as a list of IDs. */
   const customField = <Name extends keyof Values & string>(name: Name) => ({
     value: values[name],
     error: errorFor(name),
     onChange: (value: Values[Name]) => setValue(name, value),
   })
 
-  /** The error itself when no field is to blame, or the first message for a field that the form does not have. */
   const errorOutsideFields = (): string | undefined => {
     const errors = Object.entries(error?.fieldErrors ?? {})
 
@@ -104,7 +97,6 @@ export function useApiForm<Values extends object>({
     customField,
     handleSubmit,
     isSubmitting: isRunning,
-    /** An error that belongs to no field, such as a lost connection. */
     formError: errorOutsideFields(),
   }
 }

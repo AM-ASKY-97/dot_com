@@ -6,16 +6,13 @@ interface ConfirmDialogProps {
   isOpen: boolean
   title: string
   description: string
-  /** Names the action, such as "Delete project". */
   confirmLabel: string
   isLoading?: boolean
-  /** Why the action failed. The dialog stays open so the user can try again. */
   error?: string
   onConfirm: () => void
   onCancel: () => void
 }
 
-/** Uses the native dialog element, which keeps focus inside and closes on Escape. */
 export function ConfirmDialog({
   isOpen,
   title,
@@ -45,7 +42,6 @@ export function ConfirmDialog({
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-description`}
       onCancel={(event) => {
-        // The parent decides when to close, so Escape cannot interrupt a running request.
         event.preventDefault()
         if (!isLoading) {
           onCancel()

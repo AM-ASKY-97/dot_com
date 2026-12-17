@@ -15,14 +15,12 @@ import { TaskList } from './TaskList'
 import type { TaskFilters } from './types'
 
 interface TaskBrowserProps {
-  /** Must stay the same between renders, like the request of useApiQuery. */
   fetchTasks: (filters: TaskFilters, signal: AbortSignal) => Promise<PaginatedResponse<Task>>
   showProject?: boolean
   emptyTitle: string
   emptyDescription?: string
 }
 
-/** A task list with filters, search and pages, all kept in the URL. Used for a project and for My Tasks. */
 export function TaskBrowser({ fetchTasks, showProject, emptyTitle, emptyDescription }: TaskBrowserProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = useMemo(() => readFilters(searchParams), [searchParams])

@@ -11,9 +11,6 @@ use Illuminate\Validation\Rule;
 
 class ShowProjectRequest extends FormRequest
 {
-    /**
-     * ProjectPolicy has already checked ownership in the controller middleware.
-     */
     public function authorize(): bool
     {
         return true;

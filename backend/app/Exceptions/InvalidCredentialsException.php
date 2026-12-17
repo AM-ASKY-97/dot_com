@@ -16,9 +16,6 @@ class InvalidCredentialsException extends AuthenticationException
         parent::__construct(__('auth.failed'));
     }
 
-    /**
-     * Keyed by "email", like a validation error, so a form can show it beside that field.
-     */
     public function render(): JsonResponse
     {
         return ApiResponse::error(

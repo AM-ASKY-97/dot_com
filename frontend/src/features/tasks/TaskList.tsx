@@ -6,7 +6,6 @@ import { TagBadges } from './TagBadges'
 
 interface TaskListProps {
   tasks: Task[]
-  /** For lists with tasks from more than one project. */
   showProject?: boolean
 }
 

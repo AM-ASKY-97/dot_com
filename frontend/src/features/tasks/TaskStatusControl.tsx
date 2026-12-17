@@ -12,7 +12,6 @@ interface TaskStatusControlProps {
   onUpdated: (task: Task) => void
 }
 
-/** Saves the status as soon as it is chosen. Available to the project owner and the assigned user. */
 export function TaskStatusControl({ task, onUpdated }: TaskStatusControlProps) {
   const notify = useNotify()
   const [requested, setRequested] = useState(task.status)
@@ -22,7 +21,6 @@ export function TaskStatusControl({ task, onUpdated }: TaskStatusControlProps) {
     notify(`Status changed to ${STATUS_LABELS[status]}.`)
   })
 
-  // The new status shows while it is being saved, and goes back if saving fails.
   const shown = isRunning ? requested : task.status
 
   return (

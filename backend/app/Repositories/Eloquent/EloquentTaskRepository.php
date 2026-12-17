@@ -105,9 +105,6 @@ class EloquentTaskRepository implements TaskRepositoryInterface
             ->paginate($perPage);
     }
 
-    /**
-     * Escapes LIKE wildcards, so searching for "50%" matches that literal text.
-     */
     private function containsPattern(string $search): string
     {
         return '%'.addcslashes($search, '\\%_').'%';

@@ -17,8 +17,6 @@ class DashboardService
     ) {}
 
     /**
-     * An open task is any assigned task that is not done.
-     *
      * @return array{my_projects: int, assigned_tasks: int, my_open_tasks: int}
      */
     public function getDashboardStatistics(User $user): array

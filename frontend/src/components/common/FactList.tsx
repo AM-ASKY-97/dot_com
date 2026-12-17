@@ -4,7 +4,6 @@ interface FactListProps {
   facts: { label: string; value: ReactNode }[]
 }
 
-/** Labelled details of one record, such as a deadline or an assignee. */
 export function FactList({ facts }: FactListProps) {
   return (
     <dl className="grid gap-5 rounded-xl border border-line bg-surface p-5 sm:grid-cols-3">

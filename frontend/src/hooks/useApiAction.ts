@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { toApiError, type ApiError } from '../services/apiError'
 
-/** Runs a change such as saving or deleting, one at a time, and keeps its error for display. */
 export function useApiAction<Args extends unknown[]>(action: (...args: Args) => Promise<void>) {
   const [isRunning, setIsRunning] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)

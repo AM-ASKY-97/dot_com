@@ -48,9 +48,6 @@ class AuthService
         return $this->issueToken($user);
     }
 
-    /**
-     * Revokes only the token used for this request, so other devices stay logged in.
-     */
     public function logout(User $user): void
     {
         $user->currentAccessToken()->delete();
@@ -65,8 +62,6 @@ class AuthService
     }
 
     /**
-     * The plain text token exists only here; the database stores its hash.
-     *
      * @return array{user: User, token: string}
      */
     private function issueToken(User $user): array
