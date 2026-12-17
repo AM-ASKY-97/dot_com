@@ -1,5 +1,5 @@
 import { apiClient } from '../../services/apiClient'
-import type { Project, TaskStatus } from '../../types'
+import type { Project } from '../../types'
 import type { ApiResponse, PaginatedResponse } from '../../types/api'
 import type { ProjectFormValues } from './types'
 
@@ -9,15 +9,8 @@ export const fetchProjects = async (page: number, signal?: AbortSignal): Promise
   return data
 }
 
-/** The project with its owner and tasks. The status limits the tasks, but not the task counts. */
-export const fetchProject = async (
-  id: string,
-  { status, signal }: { status?: TaskStatus; signal?: AbortSignal } = {},
-): Promise<Project> => {
-  const { data } = await apiClient.get<ApiResponse<Project>>(`/projects/${encodeURIComponent(id)}`, {
-    params: { status },
-    signal,
-  })
+export const fetchProject = async (id: string, signal?: AbortSignal): Promise<Project> => {
+  const { data } = await apiClient.get<ApiResponse<Project>>(`/projects/${encodeURIComponent(id)}`, { signal })
 
   return data.data
 }

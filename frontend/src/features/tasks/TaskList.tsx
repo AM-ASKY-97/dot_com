@@ -1,31 +1,42 @@
+import { Link } from 'react-router'
 import type { Task } from '../../types'
 import { formatDate } from '../../utils/dates'
-import { PRIORITY_LABELS } from './labels'
-import { TaskStatusLabel } from './TaskStatusLabel'
+import { PriorityBadge, StatusBadge } from './TaskBadges'
+import { TagBadges } from './TagBadges'
 
-export function TaskList({ tasks }: { tasks: Task[] }) {
+interface TaskListProps {
+  tasks: Task[]
+  /** For lists with tasks from more than one project. */
+  showProject?: boolean
+}
+
+export function TaskList({ tasks, showProject = false }: TaskListProps) {
   return (
     <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
       {tasks.map((task) => (
-        <li key={task.id} className="flex flex-col gap-2 p-5 sm:flex-row sm:justify-between sm:gap-6">
+        <li key={task.id} className="flex flex-col gap-3 p-5 md:flex-row md:justify-between md:gap-8">
           <div className="min-w-0">
-            <h3 className="font-medium wrap-break-word">{task.title}</h3>
-            <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+            <Link
+              to={`/projects/${task.project_id}/tasks/${task.id}`}
+              className="rounded-sm font-medium wrap-break-word text-brand hover:underline"
+            >
+              {task.title}
+            </Link>
+            <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted *:max-w-full *:truncate">
+              {showProject && <span>{task.project?.name}</span>}
               <span>{task.assignee?.name ?? 'Unassigned'}</span>
-              <span>{PRIORITY_LABELS[task.priority]}</span>
-              {task.due_date && <span>Due {formatDate(task.due_date)}</span>}
+              <span>{task.due_date ? `Due ${formatDate(task.due_date)}` : 'No due date'}</span>
             </p>
             {task.tags && task.tags.length > 0 && (
-              <ul aria-label="Tags" className="mt-2 flex flex-wrap gap-2">
-                {task.tags.map((tag) => (
-                  <li key={tag.id} className="max-w-full truncate rounded-md bg-canvas px-2 py-0.5 text-sm">
-                    {tag.name}
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-3">
+                <TagBadges tags={task.tags} />
+              </div>
             )}
           </div>
-          <TaskStatusLabel status={task.status} />
+          <div className="flex shrink-0 flex-wrap items-start gap-2">
+            <PriorityBadge priority={task.priority} />
+            <StatusBadge status={task.status} />
+          </div>
         </li>
       ))}
     </ul>

@@ -1,15 +1,14 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import type { Pagination as PaginationMeta } from '../../types/api'
 import { Button } from '../ui/Button'
 
 interface PaginationProps {
-  meta: PaginationMeta
+  /** The requested page, which may still be loading. Quick clicks then move on correctly. */
+  page: number
+  lastPage: number
   onPageChange: (page: number) => void
 }
 
-export function Pagination({ meta, onPageChange }: PaginationProps) {
-  const { current_page: page, last_page: lastPage } = meta
-
+export function Pagination({ page, lastPage, onPageChange }: PaginationProps) {
   if (lastPage === 1) {
     return null
   }
@@ -23,7 +22,7 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
       <p aria-live="polite" className="text-sm text-muted">
         Page {page} of {lastPage}
       </p>
-      <Button variant="secondary" disabled={page === lastPage} onClick={() => onPageChange(page + 1)}>
+      <Button variant="secondary" disabled={page >= lastPage} onClick={() => onPageChange(page + 1)}>
         Next
         <ChevronRight aria-hidden className="size-4" />
       </Button>

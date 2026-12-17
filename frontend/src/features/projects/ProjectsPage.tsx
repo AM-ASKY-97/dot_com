@@ -49,7 +49,11 @@ export function ProjectsPage() {
               <ProjectRow key={project.id} project={project} onDeleted={reload} />
             ))}
           </ul>
-          <Pagination meta={data.meta} onPageChange={(next) => setSearchParams({ page: String(next) })} />
+          <Pagination
+            page={page}
+            lastPage={data.meta.last_page}
+            onPageChange={(next) => setSearchParams({ page: String(next) })}
+          />
         </div>
       )}
     </>

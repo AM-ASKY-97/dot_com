@@ -11,7 +11,7 @@ import type { ProjectFormValues } from './types'
 
 export function EditProjectPage() {
   const { projectId = '' } = useParams()
-  const request = useCallback((signal: AbortSignal) => fetchProject(projectId, { signal }), [projectId])
+  const request = useCallback((signal: AbortSignal) => fetchProject(projectId, signal), [projectId])
   const { data: project, error, isLoading, reload } = useApiQuery(request)
 
   return (

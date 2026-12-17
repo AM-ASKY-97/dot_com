@@ -1,4 +1,4 @@
-import type { TaskPriority, TaskStatus } from '../../types'
+import { TASK_PRIORITIES, TASK_STATUSES, type TaskPriority, type TaskStatus } from '../../types'
 
 export const STATUS_LABELS: Record<TaskStatus, string> = {
   todo: 'To do',
@@ -7,7 +7,11 @@ export const STATUS_LABELS: Record<TaskStatus, string> = {
 }
 
 export const PRIORITY_LABELS: Record<TaskPriority, string> = {
-  low: 'Low priority',
-  medium: 'Medium priority',
-  high: 'High priority',
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
 }
+
+export const STATUS_OPTIONS = TASK_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }))
+
+export const PRIORITY_OPTIONS = TASK_PRIORITIES.map((value) => ({ value, label: PRIORITY_LABELS[value] }))

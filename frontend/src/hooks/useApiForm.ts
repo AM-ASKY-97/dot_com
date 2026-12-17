@@ -9,8 +9,17 @@ interface ApiFormOptions<Values> {
   clearOnError?: (keyof Values)[]
 }
 
+/** The names of the values that a normal input can edit. */
+type TextField<Values> = {
+  [Name in keyof Values]: Values[Name] extends string ? Name : never
+}[keyof Values] &
+  string
+
+/** Laravel reports an error inside a list as "tags.0", which belongs to the field "tags". */
+const fieldOf = (errorKey: string): string => errorKey.split('.')[0]
+
 /** Form state for a request to the API, with validation errors shown under their own field. */
-export function useApiForm<Values extends { [Name in keyof Values]: string }>({
+export function useApiForm<Values extends object>({
   initialValues,
   onSubmit,
   clearOnError = [],
@@ -58,21 +67,36 @@ export function useApiForm<Values extends { [Name in keyof Values]: string }>({
     }
   }
 
-  const field = (name: keyof Values & string) => ({
+  const errorFor = (name: string): string | undefined =>
+    Object.entries(fieldErrors).find(([key]) => fieldOf(key) === name)?.[1][0]
+
+  const setValue = (name: keyof Values & string, value: unknown) => {
+    setValues({ ...values, [name]: value })
+    setFieldErrors(Object.fromEntries(Object.entries(fieldErrors).filter(([key]) => fieldOf(key) !== name)))
+  }
+
+  /** Props for an input, select or textarea. */
+  const field = <Name extends TextField<Values>>(name: Name) => ({
     name,
     value: values[name],
-    error: fieldErrors[name]?.[0],
-    onChange: (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-      setValues({ ...values, [name]: event.target.value })
-      setFieldErrors({ ...fieldErrors, [name]: [] })
-    },
+    error: errorFor(name),
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+      setValue(name, event.target.value),
   })
 
-  const isShownUnderField = error !== null && Object.keys(error.fieldErrors).some((name) => name in values)
+  /** Props for a control that gives its new value directly, such as a list of IDs. */
+  const customField = <Name extends keyof Values & string>(name: Name) => ({
+    value: values[name],
+    error: errorFor(name),
+    onChange: (value: Values[Name]) => setValue(name, value),
+  })
+
+  const isShownUnderField = error !== null && Object.keys(error.fieldErrors).some((key) => fieldOf(key) in values)
 
   return {
     formRef,
     field,
+    customField,
     handleSubmit,
     isSubmitting,
     /** An error that belongs to no field, such as a lost connection. */
