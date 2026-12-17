@@ -1,15 +1,15 @@
 import { CircleDashed, ClipboardList, FolderKanban } from 'lucide-react'
-import { Link } from 'react-router'
 import { EmptyState } from '../../components/common/EmptyState'
 import { ErrorMessage } from '../../components/common/ErrorMessage'
 import { StatCard } from '../../components/common/StatCard'
+import { ButtonLink } from '../../components/ui/ButtonLink'
 import { useApiQuery } from '../../hooks/useApiQuery'
 import { useAuth } from '../../hooks/useAuth'
 import { fetchDashboardStatistics } from './dashboardApi'
 
 export function DashboardPage() {
   const { user } = useAuth()
-  const { data, error, retry } = useApiQuery(fetchDashboardStatistics)
+  const { data, error, reload } = useApiQuery(fetchDashboardStatistics)
 
   const isEmpty = data?.my_projects === 0 && data.assigned_tasks === 0
 
@@ -21,7 +21,7 @@ export function DashboardPage() {
 
       <div className="mt-8 flex flex-col gap-6">
         {error ? (
-          <ErrorMessage message={error.message} onRetry={retry} />
+          <ErrorMessage message={error.message} onRetry={reload} />
         ) : (
           <section aria-label="Statistics" aria-busy={!data} className="grid gap-4 sm:grid-cols-3">
             <StatCard
@@ -52,11 +52,7 @@ export function DashboardPage() {
           <EmptyState
             title="No projects or tasks yet"
             description="Projects you create and tasks assigned to you will be counted here."
-            action={
-              <Link to="/projects" className="rounded-sm text-sm font-medium text-brand underline">
-                Go to projects
-              </Link>
-            }
+            action={<ButtonLink to="/projects/new">Create a project</ButtonLink>}
           />
         )}
       </div>

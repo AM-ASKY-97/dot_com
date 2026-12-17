@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { Button } from '../ui/Button'
+import { ErrorMessage } from './ErrorMessage'
 
 interface ConfirmDialogProps {
   isOpen: boolean
@@ -8,6 +9,8 @@ interface ConfirmDialogProps {
   /** Names the action, such as "Delete project". */
   confirmLabel: string
   isLoading?: boolean
+  /** Why the action failed. The dialog stays open so the user can try again. */
+  error?: string
   onConfirm: () => void
   onCancel: () => void
 }
@@ -19,6 +22,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   isLoading = false,
+  error,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -58,9 +62,14 @@ export function ConfirmDialog({
       <h2 id={`${id}-title`} className="text-lg font-semibold">
         {title}
       </h2>
-      <p id={`${id}-description`} className="mt-2 text-sm text-muted">
+      <p id={`${id}-description`} className="mt-2 text-sm wrap-break-word text-muted">
         {description}
       </p>
+      {error && (
+        <div className="mt-4">
+          <ErrorMessage message={error} />
+        </div>
+      )}
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <Button variant="secondary" onClick={onCancel} disabled={isLoading}>
           Cancel

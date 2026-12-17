@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { MobileMenu } from './MobileMenu'
 import { SidebarNav } from './SidebarNav'
 import { TopBar } from './TopBar'
@@ -28,6 +28,7 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+      <ScrollRestoration />
     </>
   )
 }

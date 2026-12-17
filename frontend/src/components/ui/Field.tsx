@@ -20,7 +20,7 @@ interface Props extends FieldProps {
   children: (control: ControlProps) => ReactNode
 }
 
-/** The label, error message and styling shared by Input and Select. */
+/** The label, error message and styling shared by all form controls. */
 export function Field({ label, error, hint, id, children }: Props) {
   const generatedId = useId()
   const controlId = id ?? generatedId
