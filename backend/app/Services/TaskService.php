@@ -42,9 +42,6 @@ class TaskService
         return $this->tasks->paginateAssignedTo($user, $status, $priority, $search);
     }
 
-    /**
-     * The task with its project, assignee and tags.
-     */
     public function getTask(Task $task): Task
     {
         return $this->tasks->loadDetails($task);
@@ -89,8 +86,6 @@ class TaskService
     }
 
     /**
-     * Makes the given tags the task's only tags.
-     *
      * @param  array<int, int>  $tagIds
      */
     public function synchronizeTaskTags(Task $task, array $tagIds): Task

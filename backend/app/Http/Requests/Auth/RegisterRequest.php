@@ -11,17 +11,12 @@ use Illuminate\Validation\Rule;
 
 class RegisterRequest extends FormRequest
 {
-    /**
-     * Registration is open to guests.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, array<int, ValidationRule|Closure|string>>
      */
     public function rules(): array

@@ -9,9 +9,6 @@ class UserSeeder extends Seeder
 {
     private const int TOTAL = 3;
 
-    /**
-     * Create the test account, then top up to the target number of users.
-     */
     public function run(): void
     {
         if (User::where('email', 'test@example.com')->doesntExist()) {

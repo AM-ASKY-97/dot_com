@@ -10,8 +10,6 @@ use Illuminate\Database\Eloquent\Collection;
 interface TagRepositoryInterface
 {
     /**
-     * All tags, ordered by name.
-     *
      * @return Collection<int, Tag>
      */
     public function getAll(): Collection;

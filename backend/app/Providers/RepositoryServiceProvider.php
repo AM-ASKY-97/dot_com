@@ -15,8 +15,6 @@ use Illuminate\Support\ServiceProvider;
 class RepositoryServiceProvider extends ServiceProvider
 {
     /**
-     * The implementation the container injects for each repository contract.
-     *
      * @var array<class-string, class-string>
      */
     public array $bindings = [

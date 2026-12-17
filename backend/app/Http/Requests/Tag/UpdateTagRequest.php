@@ -10,9 +10,6 @@ use Illuminate\Validation\Rule;
 
 class UpdateTagRequest extends FormRequest
 {
-    /**
-     * Any logged in user can manage tags.
-     */
     public function authorize(): bool
     {
         return true;

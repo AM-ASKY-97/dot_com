@@ -49,9 +49,6 @@ interface TaskRepositoryInterface
 
     public function findById(int $id): ?Task;
 
-    /**
-     * Loads the relations of a task that has already been fetched.
-     */
     public function loadDetails(Task $task): Task;
 
     /**

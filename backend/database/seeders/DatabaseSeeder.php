@@ -10,7 +10,7 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database. Parents come before the records that reference them.
+     * Parents come before the records that reference them.
      */
     public function run(): void
     {

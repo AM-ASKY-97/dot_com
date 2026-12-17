@@ -7,16 +7,6 @@ use App\Http\Controllers\Api\V1\TagController;
 use App\Http\Controllers\Api\V1\TaskController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Registered in bootstrap/app.php with the "/api" prefix and the "api"
-| middleware group. Protected routes need an "Authorization: Bearer" token.
-|
-*/
-
 // Without this, MySQL would read an ID like "1abc" as 1.
 Route::patterns(['project' => '[0-9]+', 'task' => '[0-9]+', 'tag' => '[0-9]+']);
 

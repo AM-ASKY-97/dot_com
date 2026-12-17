@@ -14,8 +14,6 @@ interface UserRepositoryInterface
     public function findByEmail(string $email): ?User;
 
     /**
-     * All registered users, ordered by name.
-     *
      * @return Collection<int, User>
      */
     public function getAll(): Collection;

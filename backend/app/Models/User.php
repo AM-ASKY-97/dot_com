@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -37,8 +36,6 @@ class User extends Authenticatable
     ];
 
     /**
-     * Projects owned by the user.
-     *
      * @return HasMany<Project, $this>
      */
     public function projects(): HasMany
@@ -47,8 +44,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Tasks assigned to the user, in any project.
-     *
      * @return HasMany<Task, $this>
      */
     public function assignedTasks(): HasMany
@@ -67,8 +62,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array

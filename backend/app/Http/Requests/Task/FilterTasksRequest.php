@@ -21,8 +21,6 @@ class FilterTasksRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, array<int, ValidationRule|string>>
      */
     public function rules(): array
@@ -36,8 +34,6 @@ class FilterTasksRequest extends FormRequest
     }
 
     /**
-     * The filters as named arguments for the task service.
-     *
      * @return array{status: ?TaskStatus, priority: ?TaskPriority, search: ?string}
      */
     public function filters(): array

@@ -19,8 +19,6 @@ class AuthService
     public function __construct(private readonly UserRepositoryInterface $users) {}
 
     /**
-     * Creates the account and logs it in.
-     *
      * @param  array<string, mixed>  $attributes
      * @return array{user: User, token: string}
      */
