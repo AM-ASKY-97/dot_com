@@ -4,75 +4,66 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Exceptions\InvalidCredentialsException;
 use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Auth\AuthenticationException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class AuthService
 {
-    private const string TOKEN_NAME = 'api';
+    private const string GUARD = 'web';
 
     public function __construct(private readonly UserRepositoryInterface $users) {}
 
     /**
-     * Creates the account and signs it in.
+     * Creates the account and logs it in.
      *
      * @param  array<string, mixed>  $attributes
-     * @return array{user: User, token: string}
      */
-    public function register(array $attributes): array
+    public function register(array $attributes): User
     {
-        return DB::transaction(fn (): array => $this->issueToken($this->users->create($attributes)));
+        $user = $this->users->create([
+            ...$attributes,
+            'password' => Hash::make($attributes['password']),
+        ]);
+
+        Auth::guard(self::GUARD)->login($user);
+
+        return $user;
     }
 
     /**
      * An unknown email and a wrong password fail the same way, so the error does not reveal which it was.
      *
-     * @return array{user: User, token: string}
+     * The guard issues a new session ID on login, which prevents session fixation.
      *
-     * @throws AuthenticationException
+     * @throws InvalidCredentialsException
      */
-    public function login(string $email, string $password): array
+    public function login(string $email, string $password): User
     {
         $user = $this->users->findByEmail($email);
 
         if ($user === null || ! Hash::check($password, $user->password)) {
-            throw new AuthenticationException(__('auth.failed'));
+            throw new InvalidCredentialsException;
         }
 
-        return $this->issueToken($user);
+        Auth::guard(self::GUARD)->login($user);
+
+        return $user;
+    }
+
+    public function logout(): void
+    {
+        Auth::guard(self::GUARD)->logout();
     }
 
     /**
-     * Revokes only the token used for this request, so other devices stay signed in.
+     * @throws AuthenticationException
      */
-    public function logout(User $user): void
+    public function getAuthenticatedUser(): User
     {
-        $user->currentAccessToken()->delete();
-    }
-
-    /**
-     * @throws ModelNotFoundException<User>
-     */
-    public function getAuthenticatedUser(int $userId): User
-    {
-        return $this->users->findById($userId)
-            ?? throw (new ModelNotFoundException)->setModel(User::class, [$userId]);
-    }
-
-    /**
-     * The plain text token exists only here; the database stores its hash.
-     *
-     * @return array{user: User, token: string}
-     */
-    private function issueToken(User $user): array
-    {
-        return [
-            'user' => $user,
-            'token' => $user->createToken(self::TOKEN_NAME)->plainTextToken,
-        ];
+        return Auth::authenticate();
     }
 }

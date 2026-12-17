@@ -1,11 +1,22 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use Illuminate\Support\Facades\Route;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
 |
-| Registered in bootstrap/app.php with the "/api" prefix and the stateless
-| "api" middleware group. Endpoints are added from Phase 2 onwards.
+| Registered in bootstrap/app.php with the "/api" prefix and the "api"
+| middleware group, which starts a session for requests from the SPA.
 |
 */
+
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/user', [AuthController::class, 'user']);
+});
