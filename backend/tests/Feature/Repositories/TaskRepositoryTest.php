@@ -20,7 +20,7 @@ it('returns only the tasks of the project, newest first', function () {
     $tasks = Task::factory()->count(2)->for($project)->create();
     Task::factory()->create();
 
-    expect($this->tasks->getForProject($project)->modelKeys())->toBe([$tasks[1]->id, $tasks[0]->id]);
+    expect($this->tasks->paginateForProject($project)->modelKeys())->toBe([$tasks[1]->id, $tasks[0]->id]);
 });
 
 it('returns only the tasks assigned to the user, with filters applied', function () {
@@ -29,8 +29,8 @@ it('returns only the tasks assigned to the user, with filters applied', function
     $todo = Task::factory()->for($user, 'assignee')->create(['status' => TaskStatus::TODO]);
     Task::factory()->create(['status' => TaskStatus::DONE]);
 
-    expect($this->tasks->getAssignedTo($user)->modelKeys())->toBe([$todo->id, $done->id])
-        ->and($this->tasks->getAssignedTo($user, status: TaskStatus::DONE)->modelKeys())->toBe([$done->id]);
+    expect($this->tasks->paginateAssignedTo($user)->modelKeys())->toBe([$todo->id, $done->id])
+        ->and($this->tasks->paginateAssignedTo($user, status: TaskStatus::DONE)->modelKeys())->toBe([$done->id]);
 });
 
 it('filters project tasks', function (array $filters, array $expectedTitles) {
@@ -42,7 +42,7 @@ it('filters project tasks', function (array $filters, array $expectedTitles) {
         ['title' => 'Reach 500 users', 'status' => TaskStatus::DONE, 'priority' => TaskPriority::LOW],
     ]);
 
-    $titles = $this->tasks->getForProject($project, ...$filters)->pluck('title')->sort()->values()->all();
+    $titles = $this->tasks->paginateForProject($project, ...$filters)->pluck('title')->sort()->values()->all();
 
     expect($titles)->toBe($expectedTitles);
 })->with([
@@ -57,12 +57,12 @@ it('filters project tasks', function (array $filters, array $expectedTitles) {
     ],
 ]);
 
-it('loads tasks with their relations in four queries however many there are', function () {
+it('loads a page of tasks with their relations in five queries however many there are', function () {
     $project = Project::factory()->create();
     Task::factory()->count(5)->for($project)->for(User::factory(), 'assignee')->hasAttached(Tag::factory())->create();
-    $this->expectsDatabaseQueryCount(4);
+    $this->expectsDatabaseQueryCount(5);
 
-    $tasks = $this->tasks->getForProject($project);
+    $tasks = $this->tasks->paginateForProject($project);
 
     expect($tasks)->toHaveCount(5);
     foreach ($tasks as $task) {

@@ -9,7 +9,7 @@ use App\Enums\TaskStatus;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
  * Every returned task has its project, assignee and tags loaded.
@@ -19,26 +19,28 @@ interface TaskRepositoryInterface
     /**
      * Tasks in the project, newest first. Filters that are given are combined with AND.
      *
-     * @return Collection<int, Task>
+     * @return LengthAwarePaginator<int, Task>
      */
-    public function getForProject(
+    public function paginateForProject(
         Project $project,
         ?TaskStatus $status = null,
         ?TaskPriority $priority = null,
         ?string $search = null,
-    ): Collection;
+        int $perPage = 10,
+    ): LengthAwarePaginator;
 
     /**
      * Tasks assigned to the user in any project, newest first, with the same filters.
      *
-     * @return Collection<int, Task>
+     * @return LengthAwarePaginator<int, Task>
      */
-    public function getAssignedTo(
+    public function paginateAssignedTo(
         User $user,
         ?TaskStatus $status = null,
         ?TaskPriority $priority = null,
         ?string $search = null,
-    ): Collection;
+        int $perPage = 10,
+    ): LengthAwarePaginator;
 
     /**
      * Number of tasks assigned to the user, leaving out those with the excluded status.
@@ -46,6 +48,11 @@ interface TaskRepositoryInterface
     public function countAssignedTo(User $user, ?TaskStatus $excluding = null): int;
 
     public function findById(int $id): ?Task;
+
+    /**
+     * Loads the relations of a task that has already been fetched.
+     */
+    public function loadDetails(Task $task): Task;
 
     /**
      * @param  array<string, mixed>  $attributes

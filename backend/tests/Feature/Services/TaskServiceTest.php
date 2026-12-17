@@ -19,8 +19,7 @@ beforeEach(function () {
 it('creates a task with its tags', function () {
     $tags = Tag::factory()->count(2)->create();
 
-    $task = $this->service->createTask([
-        'project_id' => Project::factory()->create()->id,
+    $task = $this->service->createTask(Project::factory()->create()->id, [
         'title' => 'Write docs',
         'tags' => $tags->modelKeys(),
     ]);
@@ -30,8 +29,7 @@ it('creates a task with its tags', function () {
 });
 
 it('creates a task without tags', function (array $tagInput) {
-    $task = $this->service->createTask([
-        'project_id' => Project::factory()->create()->id,
+    $task = $this->service->createTask(Project::factory()->create()->id, [
         'title' => 'Write docs',
         ...$tagInput,
     ]);
@@ -40,9 +38,9 @@ it('creates a task without tags', function (array $tagInput) {
 })->with(['not sent' => [[]], 'null' => [['tags' => null]]]);
 
 it('does not keep the task when attaching its tags fails', function () {
-    $attributes = ['project_id' => Project::factory()->create()->id, 'title' => 'Write docs', 'tags' => [999]];
+    $projectId = Project::factory()->create()->id;
 
-    expect(fn () => $this->service->createTask($attributes))->toThrow(QueryException::class);
+    expect(fn () => $this->service->createTask($projectId, ['title' => 'Write docs', 'tags' => [999]]))->toThrow(QueryException::class);
 
     $this->assertDatabaseEmpty('tasks');
 });

@@ -7,7 +7,6 @@ use App\Http\Requests\Tag\StoreTagRequest;
 use App\Http\Requests\Task\StoreTaskRequest;
 use App\Http\Requests\Task\UpdateTaskRequest;
 use App\Http\Requests\Task\UpdateTaskStatusRequest;
-use App\Models\Project;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -72,20 +71,15 @@ it('validates a new project', function () {
         ->toBe(['name', 'deadline']);
 });
 
-it('accepts a new task with only a project and a title', function () {
-    $data = ['project_id' => Project::factory()->create()->id, 'title' => 'Write docs'];
-
-    expect(failedFields(StoreTaskRequest::class, $data))->toBe([]);
+it('accepts a new task with only a title', function () {
+    expect(failedFields(StoreTaskRequest::class, ['title' => 'Write docs']))->toBe([]);
 });
 
 it('accepts a new task with every field', function () {
-    $project = Project::factory()->create();
-
     expect(failedFields(StoreTaskRequest::class, [
-        'project_id' => $project->id,
         'title' => 'Write docs',
         'description' => null,
-        'assigned_to' => $project->user_id,
+        'assigned_to' => User::factory()->create()->id,
         'status' => 'in_progress',
         'priority' => 'high',
         'due_date' => '2027-01-31',
@@ -95,17 +89,16 @@ it('accepts a new task with every field', function () {
 
 it('rejects unknown records and enum values on a new task', function () {
     expect(failedFields(StoreTaskRequest::class, [
-        'project_id' => 999,
         'assigned_to' => 999,
         'status' => 'archived',
         'priority' => 'urgent',
         'due_date' => 'someday',
         'tags' => [999],
-    ]))->toBe(['project_id', 'title', 'assigned_to', 'status', 'priority', 'due_date', 'tags.0']);
+    ]))->toBe(['title', 'assigned_to', 'status', 'priority', 'due_date', 'tags.0']);
 });
 
 it('rejects a null status, because the column is not nullable', function () {
-    $data = ['project_id' => Project::factory()->create()->id, 'title' => 'Write docs', 'status' => null];
+    $data = ['title' => 'Write docs', 'status' => null];
 
     expect(failedFields(StoreTaskRequest::class, $data))->toBe(['status']);
 });

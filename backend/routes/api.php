@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ProjectController;
+use App\Http\Controllers\Api\V1\TaskController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,5 +24,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/user', [AuthController::class, 'user']);
 
         Route::apiResource('projects', ProjectController::class);
+
+        // scoped() returns 404 when the task does not belong to the project in the URL.
+        Route::apiResource('projects.tasks', TaskController::class)->scoped();
+        Route::get('/my-tasks', [TaskController::class, 'myTasks']);
+        Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus']);
     });
 });

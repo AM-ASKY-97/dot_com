@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 class UpdateTaskStatusRequest extends FormRequest
 {
     /**
-     * Ownership checks arrive with the policies in a later phase.
+     * TaskPolicy has already checked access in the controller middleware.
      */
     public function authorize(): bool
     {

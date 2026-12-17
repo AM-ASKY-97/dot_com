@@ -10,7 +10,7 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use App\Repositories\Contracts\TaskRepositoryInterface;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -19,39 +19,51 @@ class TaskService
     public function __construct(private readonly TaskRepositoryInterface $tasks) {}
 
     /**
-     * @return Collection<int, Task>
+     * @return LengthAwarePaginator<int, Task>
      */
     public function getProjectTasks(
         Project $project,
         ?TaskStatus $status = null,
         ?TaskPriority $priority = null,
         ?string $search = null,
-    ): Collection {
-        return $this->tasks->getForProject($project, $status, $priority, $search);
+    ): LengthAwarePaginator {
+        return $this->tasks->paginateForProject($project, $status, $priority, $search);
     }
 
     /**
-     * @return Collection<int, Task>
+     * @return LengthAwarePaginator<int, Task>
      */
     public function getMyTasks(
         User $user,
         ?TaskStatus $status = null,
         ?TaskPriority $priority = null,
         ?string $search = null,
-    ): Collection {
-        return $this->tasks->getAssignedTo($user, $status, $priority, $search);
+    ): LengthAwarePaginator {
+        return $this->tasks->paginateAssignedTo($user, $status, $priority, $search);
+    }
+
+    /**
+     * The task with its project, assignee and tags.
+     */
+    public function getTask(Task $task): Task
+    {
+        return $this->tasks->loadDetails($task);
     }
 
     /**
      * Creates the task and its tag links together, or neither.
      *
+     * The project always comes from the caller, never from the submitted attributes.
+     *
      * @param  array<string, mixed>  $attributes  Task columns, plus an optional "tags" list of tag IDs.
      */
-    public function createTask(array $attributes): Task
+    public function createTask(int $projectId, array $attributes): Task
     {
-        return DB::transaction(
-            fn (): Task => $this->syncSubmittedTags($this->tasks->create(Arr::except($attributes, 'tags')), $attributes),
-        );
+        return DB::transaction(function () use ($projectId, $attributes): Task {
+            $task = $this->tasks->create([...Arr::except($attributes, 'tags'), 'project_id' => $projectId]);
+
+            return $this->syncSubmittedTags($task, $attributes);
+        });
     }
 
     /**

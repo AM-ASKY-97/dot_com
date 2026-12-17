@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 class StoreTaskRequest extends FormRequest
 {
     /**
-     * Ownership checks arrive with the policies in a later phase.
+     * TaskPolicy has already checked access in the controller middleware.
      */
     public function authorize(): bool
     {
@@ -21,14 +21,13 @@ class StoreTaskRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * The project is not accepted here, because it always comes from the URL.
      *
      * @return array<string, array<int, ValidationRule|string>>
      */
     public function rules(): array
     {
         return [
-            'project_id' => ['required', 'integer', Rule::exists('projects', 'id')],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'assigned_to' => ['nullable', 'integer', Rule::exists('users', 'id')],
