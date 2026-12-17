@@ -1,6 +1,7 @@
 import { apiClient } from '../../services/apiClient'
-import type { Tag, Task, TaskStatus } from '../../types'
+import type { Task, TaskStatus } from '../../types'
 import type { ApiResponse, PaginatedResponse } from '../../types/api'
+import { fetchTags } from '../tags/tagsApi'
 import type { TaskFilters, TaskFormOptions, TaskFormValues, UserSummary } from './types'
 
 const tasksUrl = (projectId: string | number) => `/projects/${encodeURIComponent(projectId)}/tasks`
@@ -61,8 +62,8 @@ export const deleteTask = async (task: Task): Promise<void> => {
 export const fetchTaskFormOptions = async (signal?: AbortSignal): Promise<TaskFormOptions> => {
   const [users, tags] = await Promise.all([
     apiClient.get<ApiResponse<UserSummary[]>>('/users', { signal }),
-    apiClient.get<ApiResponse<Tag[]>>('/tags', { signal }),
+    fetchTags(signal),
   ])
 
-  return { users: users.data.data, tags: tags.data.data }
+  return { users: users.data.data, tags }
 }

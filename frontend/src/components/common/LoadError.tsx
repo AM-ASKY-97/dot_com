@@ -1,4 +1,5 @@
 import type { ApiError } from '../../services/apiError'
+import type { ResourceName } from '../../types'
 import { ButtonLink } from '../ui/ButtonLink'
 import { EmptyState } from './EmptyState'
 import { ErrorMessage } from './ErrorMessage'
@@ -6,9 +7,9 @@ import { ErrorMessage } from './ErrorMessage'
 interface LoadErrorProps {
   error: ApiError
   onRetry: () => void
-  resource: 'project' | 'task'
+  resource: ResourceName
   /** Who may open it, shown after a 403. */
-  accessRule: string
+  accessRule?: string
   backTo: string
   backLabel: string
 }
@@ -20,7 +21,7 @@ export function LoadError({ error, onRetry, resource, accessRule, backTo, backLa
   }
 
   const isForbidden = error.status === 403
-  const name = resource === 'project' ? 'Project' : 'Task'
+  const name = resource.charAt(0).toUpperCase() + resource.slice(1)
 
   return (
     <div role="alert">

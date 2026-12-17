@@ -1,11 +1,12 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toApiError } from '../../services/apiError'
+import type { ResourceName } from '../../types'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from './ConfirmDialog'
 
 interface DeleteButtonProps {
-  resource: 'project' | 'task'
+  resource: ResourceName
   itemName: string
   /** What will be lost. */
   description: string

@@ -66,7 +66,7 @@ function TaskFields({
       <CheckboxGroup
         label="Tags (optional)"
         options={tagOptions}
-        emptyText="There are no tags yet."
+        emptyText="There are no tags yet. Create them on the Tags page."
         {...customField('tags')}
       />
       <div className="flex flex-wrap gap-3">

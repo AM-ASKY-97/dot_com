@@ -7,6 +7,8 @@ interface ApiFormOptions<Values> {
   onSubmit: (values: Values) => Promise<void>
   /** Fields emptied after a failed request, such as passwords. The others keep what the user typed. */
   clearOnError?: (keyof Values)[]
+  /** Goes back to the initial values after saving, for a form that stays on the page. */
+  resetOnSuccess?: boolean
 }
 
 /** The names of the values that a normal input can edit. */
@@ -23,6 +25,7 @@ export function useApiForm<Values extends object>({
   initialValues,
   onSubmit,
   clearOnError = [],
+  resetOnSuccess = false,
 }: ApiFormOptions<Values>) {
   const [values, setValues] = useState(initialValues)
   const [error, setError] = useState<ApiError | null>(null)
@@ -49,6 +52,10 @@ export function useApiForm<Values extends object>({
 
     try {
       await onSubmit(values)
+
+      if (resetOnSuccess) {
+        setValues(initialValues)
+      }
     } catch (caught) {
       const apiError = toApiError(caught)
 
