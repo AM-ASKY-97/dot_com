@@ -14,40 +14,46 @@ import { MyTasksPage } from '../features/tasks/MyTasksPage'
 import { TaskDetailsPage } from '../features/tasks/TaskDetailsPage'
 import { AppLayout } from '../layouts/AppLayout'
 import { AuthLayout } from '../layouts/AuthLayout'
+import { CrashPage } from './CrashPage'
 import { GuestRoute, ProtectedRoute } from './guards'
 import { NotFoundPage } from './NotFoundPage'
 
 export const router = createBrowserRouter([
   {
-    element: <GuestRoute />,
+    errorElement: <CrashPage />,
     children: [
       {
-        element: <AuthLayout />,
+        element: <GuestRoute />,
         children: [
-          { path: '/login', element: <LoginPage /> },
-          { path: '/register', element: <RegisterPage /> },
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: '/login', element: <LoginPage /> },
+              { path: '/register', element: <RegisterPage /> },
+            ],
+          },
         ],
       },
-    ],
-  },
-  {
-    element: <ProtectedRoute />,
-    children: [
       {
-        element: <AppLayout />,
+        element: <ProtectedRoute />,
         children: [
-          { path: '/', element: <DashboardPage /> },
-          { path: '/projects', element: <ProjectsPage /> },
-          { path: '/projects/new', element: <CreateProjectPage /> },
-          { path: '/projects/:projectId', element: <ProjectDetailsPage /> },
-          { path: '/projects/:projectId/edit', element: <EditProjectPage /> },
-          { path: '/projects/:projectId/tasks/new', element: <CreateTaskPage /> },
-          { path: '/projects/:projectId/tasks/:taskId', element: <TaskDetailsPage /> },
-          { path: '/projects/:projectId/tasks/:taskId/edit', element: <EditTaskPage /> },
-          { path: '/my-tasks', element: <MyTasksPage /> },
-          { path: '/tags', element: <TagsPage /> },
-          { path: '/tags/:tagId/edit', element: <EditTagPage /> },
-          { path: '*', element: <NotFoundPage /> },
+          {
+            element: <AppLayout />,
+            children: [
+              { path: '/', element: <DashboardPage /> },
+              { path: '/projects', element: <ProjectsPage /> },
+              { path: '/projects/new', element: <CreateProjectPage /> },
+              { path: '/projects/:projectId', element: <ProjectDetailsPage /> },
+              { path: '/projects/:projectId/edit', element: <EditProjectPage /> },
+              { path: '/projects/:projectId/tasks/new', element: <CreateTaskPage /> },
+              { path: '/projects/:projectId/tasks/:taskId', element: <TaskDetailsPage /> },
+              { path: '/projects/:projectId/tasks/:taskId/edit', element: <EditTaskPage /> },
+              { path: '/my-tasks', element: <MyTasksPage /> },
+              { path: '/tags', element: <TagsPage /> },
+              { path: '/tags/:tagId/edit', element: <EditTagPage /> },
+              { path: '*', element: <NotFoundPage /> },
+            ],
+          },
         ],
       },
     ],

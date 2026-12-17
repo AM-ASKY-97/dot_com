@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
-import { toApiError, type ApiError } from '../services/apiError'
+import { toApiError } from '../services/apiError'
 import type { ValidationErrors } from '../types/api'
+import { useApiAction } from './useApiAction'
 
 interface ApiFormOptions<Values> {
   initialValues: Values
@@ -28,39 +29,20 @@ export function useApiForm<Values extends object>({
   resetOnSuccess = false,
 }: ApiFormOptions<Values>) {
   const [values, setValues] = useState(initialValues)
-  const [error, setError] = useState<ApiError | null>(null)
   const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({})
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
 
-  useEffect(() => {
-    if (error) {
-      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-    }
-  }, [error])
-
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
-
-    if (isSubmitting) {
-      return
-    }
-
-    setIsSubmitting(true)
-    setError(null)
+  const { run, isRunning, error } = useApiAction(async (submitted: Values) => {
     setFieldErrors({})
 
     try {
-      await onSubmit(values)
+      await onSubmit(submitted)
 
       if (resetOnSuccess) {
         setValues(initialValues)
       }
     } catch (caught) {
-      const apiError = toApiError(caught)
-
-      setError(apiError)
-      setFieldErrors(apiError.fieldErrors)
+      setFieldErrors(toApiError(caught).fieldErrors)
       setValues((current) => {
         const kept = { ...current }
         clearOnError.forEach((name) => {
@@ -69,9 +51,20 @@ export function useApiForm<Values extends object>({
 
         return kept
       })
-    } finally {
-      setIsSubmitting(false)
+
+      throw caught
     }
+  })
+
+  useEffect(() => {
+    if (error) {
+      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    }
+  }, [error])
+
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void run(values)
   }
 
   const errorFor = (name: string): string | undefined =>
@@ -98,15 +91,20 @@ export function useApiForm<Values extends object>({
     onChange: (value: Values[Name]) => setValue(name, value),
   })
 
-  const isShownUnderField = error !== null && Object.keys(error.fieldErrors).some((key) => fieldOf(key) in values)
+  /** The error itself when no field is to blame, or the first message for a field that the form does not have. */
+  const errorOutsideFields = (): string | undefined => {
+    const errors = Object.entries(error?.fieldErrors ?? {})
+
+    return errors.length === 0 ? error?.message : errors.find(([key]) => !(fieldOf(key) in values))?.[1][0]
+  }
 
   return {
     formRef,
     field,
     customField,
     handleSubmit,
-    isSubmitting,
+    isSubmitting: isRunning,
     /** An error that belongs to no field, such as a lost connection. */
-    formError: isShownUnderField ? undefined : error?.message,
+    formError: errorOutsideFields(),
   }
 }

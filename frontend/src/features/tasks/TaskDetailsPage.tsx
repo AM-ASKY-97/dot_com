@@ -16,14 +16,14 @@ import { TaskStatusControl } from './TaskStatusControl'
 import { useTask } from './useTask'
 
 export function TaskDetailsPage() {
-  const { data: task, error, isLoading, reload, isOwner } = useTask()
+  const { data: task, error, isLoading, reload, setData, isOwner } = useTask()
 
   return (
     <>
       <title>{`${task?.title ?? 'Task'} | Task Manager`}</title>
       {error && <TaskLoadError error={error} onRetry={reload} />}
       {!task && isLoading && <Spinner label="Loading task…" />}
-      {task && <TaskDetails task={task} isOwner={isOwner} onUpdated={reload} />}
+      {task && <TaskDetails task={task} isOwner={isOwner} onUpdated={setData} />}
     </>
   )
 }
@@ -31,7 +31,7 @@ export function TaskDetailsPage() {
 interface TaskDetailsProps {
   task: Task
   isOwner: boolean
-  onUpdated: () => void
+  onUpdated: (task: Task) => void
 }
 
 function TaskDetails({ task, isOwner, onUpdated }: TaskDetailsProps) {

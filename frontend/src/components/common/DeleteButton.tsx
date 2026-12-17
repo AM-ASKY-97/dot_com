@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { toApiError } from '../../services/apiError'
+import { useApiAction } from '../../hooks/useApiAction'
 import type { ResourceName } from '../../types'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -16,26 +16,14 @@ interface DeleteButtonProps {
 /** A delete button with its confirmation. The dialog stays open and shows the reason when deleting fails. */
 export function DeleteButton({ resource, itemName, description, onDelete }: DeleteButtonProps) {
   const [isConfirming, setIsConfirming] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
-  const [error, setError] = useState<string>()
+  const { run, isRunning, error, clearError } = useApiAction(async () => {
+    await onDelete()
+    setIsConfirming(false)
+  })
 
   const openConfirmation = () => {
-    setError(undefined)
+    clearError()
     setIsConfirming(true)
-  }
-
-  const handleDelete = async () => {
-    setIsDeleting(true)
-    setError(undefined)
-
-    try {
-      await onDelete()
-      setIsConfirming(false)
-    } catch (caught) {
-      setError(toApiError(caught).message)
-    } finally {
-      setIsDeleting(false)
-    }
   }
 
   return (
@@ -49,9 +37,9 @@ export function DeleteButton({ resource, itemName, description, onDelete }: Dele
         title={`Delete this ${resource}?`}
         description={description}
         confirmLabel={`Delete ${resource}`}
-        error={error}
-        isLoading={isDeleting}
-        onConfirm={() => void handleDelete()}
+        error={error?.message}
+        isLoading={isRunning}
+        onConfirm={() => void run()}
         onCancel={() => setIsConfirming(false)}
       />
     </>

@@ -45,5 +45,8 @@ export function useApiQuery<T>(request: ApiRequest<T>) {
     setAttempt(attempt + 1)
   }
 
-  return { data: state.data, error: isLoading ? undefined : state.error, isLoading, reload }
+  /** Shows data that a change has just returned, without loading it again. */
+  const setData = (data: T) => setState({ answered: request, data })
+
+  return { data: state.data, error: isLoading ? undefined : state.error, isLoading, reload, setData }
 }
