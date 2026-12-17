@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 class StoreTagRequest extends FormRequest
 {
     /**
-     * Ownership checks arrive with the policies in a later phase.
+     * Any logged in user can manage tags.
      */
     public function authorize(): bool
     {

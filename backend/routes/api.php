@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ProjectController;
+use App\Http\Controllers\Api\V1\TagController;
 use App\Http\Controllers\Api\V1\TaskController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,5 +30,7 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('projects.tasks', TaskController::class)->scoped();
         Route::get('/my-tasks', [TaskController::class, 'myTasks']);
         Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus']);
+
+        Route::apiResource('tags', TagController::class);
     });
 });
