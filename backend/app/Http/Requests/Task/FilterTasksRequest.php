@@ -31,6 +31,7 @@ class FilterTasksRequest extends FormRequest
             'status' => ['nullable', Rule::enum(TaskStatus::class)],
             'priority' => ['nullable', Rule::enum(TaskPriority::class)],
             'search' => ['nullable', 'string', 'max:255'],
+            'page' => ['nullable', 'integer', 'between:1,1000000'],
         ];
     }
 

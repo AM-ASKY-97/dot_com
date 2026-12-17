@@ -29,11 +29,11 @@ class StoreTaskRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:10000'],
             'assigned_to' => ['nullable', 'integer', Rule::exists('users', 'id')],
             'status' => ['sometimes', 'required', Rule::enum(TaskStatus::class)],
             'priority' => ['sometimes', 'required', Rule::enum(TaskPriority::class)],
-            'due_date' => ['nullable', 'date'],
+            'due_date' => ['nullable', 'date_format:Y-m-d'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['integer', 'distinct', Rule::exists('tags', 'id')],
         ];

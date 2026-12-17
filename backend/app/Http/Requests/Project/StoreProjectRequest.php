@@ -26,8 +26,8 @@ class StoreProjectRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:150'],
-            'description' => ['nullable', 'string'],
-            'deadline' => ['nullable', 'date', 'after_or_equal:today'],
+            'description' => ['nullable', 'string', 'max:10000'],
+            'deadline' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
         ];
     }
 }

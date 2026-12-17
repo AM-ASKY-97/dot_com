@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\TaskStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Project\IndexProjectRequest;
 use App\Http\Requests\Project\ShowProjectRequest;
 use App\Http\Requests\Project\StoreProjectRequest;
 use App\Http\Requests\Project\UpdateProjectRequest;
@@ -14,7 +15,6 @@ use App\Models\Project;
 use App\Services\ProjectService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 
@@ -36,7 +36,7 @@ class ProjectController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(IndexProjectRequest $request): JsonResponse
     {
         return ApiResponse::paginated(
             $this->projectService->getMyProjects($request->user()),

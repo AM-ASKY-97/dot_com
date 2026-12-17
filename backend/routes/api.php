@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Without this, MySQL would read an ID like "1abc" as 1.
+Route::patterns(['project' => '[0-9]+', 'task' => '[0-9]+', 'tag' => '[0-9]+']);
+
 Route::prefix('v1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
