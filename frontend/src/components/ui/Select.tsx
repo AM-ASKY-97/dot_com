@@ -13,9 +13,9 @@ type SelectProps = FieldProps &
     placeholder?: string
   }
 
-export function Select({ label, error, id, options, placeholder, ...props }: SelectProps) {
+export function Select({ label, error, hint, id, options, placeholder, ...props }: SelectProps) {
   return (
-    <Field label={label} error={error} id={id}>
+    <Field label={label} error={error} hint={hint} id={id}>
       {(control) => (
         <select {...props} {...control}>
           {placeholder && <option value="">{placeholder}</option>}

@@ -20,6 +20,12 @@ export class ApiError extends Error {
   }
 }
 
+/** Replaces API messages that do not tell the user what to do next. */
+const STATUS_MESSAGES: Partial<Record<number, string>> = {
+  403: 'You do not have permission to do this. Ask the project owner for access.',
+  429: 'Too many attempts. Wait one minute and try again.',
+}
+
 const isApiErrorResponse = (data: unknown): data is ApiErrorResponse =>
   typeof data === 'object' && data !== null && 'message' in data && typeof data.message === 'string'
 
@@ -39,6 +45,6 @@ export const toApiError = (error: unknown): ApiError => {
   const { data, status } = error.response
 
   return isApiErrorResponse(data)
-    ? new ApiError(data.message, status, data.errors ?? {})
+    ? new ApiError(STATUS_MESSAGES[status] ?? data.message, status, data.errors ?? {})
     : new ApiError('The server returned an unexpected response.', status)
 }

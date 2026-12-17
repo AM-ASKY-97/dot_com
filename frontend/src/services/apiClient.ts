@@ -1,6 +1,6 @@
-import axios, { isCancel } from 'axios'
+import axios, { isAxiosError, isCancel } from 'axios'
 import { toApiError } from './apiError'
-import { getAuthToken } from './authToken'
+import { clearAuthToken, getAuthToken } from './authToken'
 
 const baseURL = import.meta.env.VITE_API_BASE_URL
 
@@ -15,6 +15,29 @@ export const apiClient = axios.create({
   headers: { Accept: 'application/json' },
 })
 
+let sessionExpiredHandler: (() => void) | null = null
+
+/** Runs the handler when the API rejects the current token. Returns a function that removes it. */
+export const onSessionExpired = (handler: () => void): (() => void) => {
+  sessionExpiredHandler = handler
+
+  return () => {
+    sessionExpiredHandler = null
+  }
+}
+
+/** False for a failed login, which has no token, and for a late answer to an older token. */
+const rejectedCurrentToken = (error: unknown): boolean => {
+  const token = getAuthToken()
+
+  return (
+    token !== null &&
+    isAxiosError(error) &&
+    error.response?.status === 401 &&
+    error.config?.headers.get('Authorization') === `Bearer ${token}`
+  )
+}
+
 apiClient.interceptors.request.use((config) => {
   const token = getAuthToken()
 
@@ -25,7 +48,12 @@ apiClient.interceptors.request.use((config) => {
   return config
 })
 
-apiClient.interceptors.response.use(undefined, (error: unknown) =>
+apiClient.interceptors.response.use(undefined, (error: unknown) => {
+  if (rejectedCurrentToken(error)) {
+    clearAuthToken()
+    sessionExpiredHandler?.()
+  }
+
   // A cancelled request is not a failure, so callers can still recognise it.
-  Promise.reject(isCancel(error) ? error : toApiError(error)),
-)
+  return Promise.reject(isCancel(error) ? error : toApiError(error))
+})

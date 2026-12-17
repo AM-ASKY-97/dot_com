@@ -28,7 +28,7 @@ export function Button({
       disabled={disabled || isLoading}
       aria-busy={isLoading}
       className={classNames(
-        'inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors',
+        'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-60',
         VARIANTS[variant],
         className,

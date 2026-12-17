@@ -4,6 +4,8 @@ import { classNames } from '../../utils/classNames'
 export interface FieldProps {
   label: string
   error?: string
+  /** Help that stays visible, such as the expected format. */
+  hint?: string
 }
 
 interface ControlProps {
@@ -19,10 +21,11 @@ interface Props extends FieldProps {
 }
 
 /** The label, error message and styling shared by Input and Select. */
-export function Field({ label, error, id, children }: Props) {
+export function Field({ label, error, hint, id, children }: Props) {
   const generatedId = useId()
   const controlId = id ?? generatedId
   const errorId = `${controlId}-error`
+  const hintId = `${controlId}-hint`
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -32,16 +35,21 @@ export function Field({ label, error, id, children }: Props) {
       {children({
         id: controlId,
         className: classNames(
-          'min-h-10 w-full rounded-md border bg-surface px-3 text-base sm:text-sm',
+          'min-h-11 w-full rounded-md border bg-surface px-3 text-base sm:text-sm',
           'disabled:cursor-not-allowed disabled:opacity-60',
           error ? 'border-danger' : 'border-line',
         ),
         'aria-invalid': Boolean(error),
-        'aria-describedby': error ? errorId : undefined,
+        'aria-describedby': classNames(error && errorId, hint && hintId) || undefined,
       })}
       {error && (
         <p id={errorId} className="text-sm text-danger">
           {error}
+        </p>
+      )}
+      {hint && (
+        <p id={hintId} className="text-sm text-muted">
+          {hint}
         </p>
       )}
     </div>
