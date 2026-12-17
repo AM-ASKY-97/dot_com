@@ -199,6 +199,28 @@ it('lists my tasks across all projects, filtered and 10 per page', function () {
         ->assertJsonPath('data.0.id', $this->task->id);
 });
 
+it('combines status, priority and title search with paging in my tasks', function () {
+    $matching = ['title' => 'Fix logout', 'status' => TaskStatus::DONE, 'priority' => TaskPriority::HIGH];
+    $tasks = Task::factory()->count(11)->for($this->assignee, 'assignee')->create($matching);
+    Task::factory()->for($this->assignee, 'assignee')->createMany([
+        [...$matching, 'title' => 'Other'],
+        [...$matching, 'status' => TaskStatus::TODO],
+        [...$matching, 'priority' => TaskPriority::LOW],
+    ]);
+
+    $this->actingAs($this->assignee)->getJson('/api/v1/my-tasks?status=done&priority=high&search=logout&page=2')
+        ->assertOk()
+        ->assertJsonPath('meta', ['current_page' => 2, 'last_page' => 2, 'per_page' => 10, 'total' => 11])
+        ->assertJsonPath('data.*.id', [$tasks->first()->id]);
+});
+
+it('loads a page of my tasks in five queries however many projects and tags there are', function () {
+    Task::factory()->count(8)->for($this->assignee, 'assignee')->hasAttached(Tag::factory()->count(2))->create();
+    $this->expectsDatabaseQueryCount(5);
+
+    $this->actingAs($this->assignee)->getJson('/api/v1/my-tasks')->assertOk()->assertJsonCount(9, 'data');
+});
+
 it('returns 422 for unknown filter values', function () {
     $this->actingAs($this->assignee)->getJson('/api/v1/my-tasks?status=archived&priority=urgent')
         ->assertUnprocessable()
