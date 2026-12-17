@@ -36,6 +36,13 @@ class EloquentTaskRepository implements TaskRepositoryInterface
         return $this->getFiltered($user->assignedTasks(), $status, $priority, $search);
     }
 
+    public function countAssignedTo(User $user, ?TaskStatus $excluding = null): int
+    {
+        return $user->assignedTasks()
+            ->when($excluding, fn (Builder $query) => $query->whereNot('status', $excluding))
+            ->count();
+    }
+
     public function findById(int $id): ?Task
     {
         return Task::with(self::RELATIONS)->find($id);

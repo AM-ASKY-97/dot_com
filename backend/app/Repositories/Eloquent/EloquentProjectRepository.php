@@ -22,6 +22,11 @@ class EloquentProjectRepository implements ProjectRepositoryInterface
             ->paginate($perPage);
     }
 
+    public function countForUser(User $user): int
+    {
+        return $user->projects()->count();
+    }
+
     public function findById(int $id): ?Project
     {
         return Project::find($id);

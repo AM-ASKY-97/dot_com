@@ -40,6 +40,11 @@ interface TaskRepositoryInterface
         ?string $search = null,
     ): Collection;
 
+    /**
+     * Number of tasks assigned to the user, leaving out those with the excluded status.
+     */
+    public function countAssignedTo(User $user, ?TaskStatus $excluding = null): int;
+
     public function findById(int $id): ?Task;
 
     /**

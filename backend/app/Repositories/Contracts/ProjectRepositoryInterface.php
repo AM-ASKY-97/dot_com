@@ -17,6 +17,8 @@ interface ProjectRepositoryInterface
      */
     public function paginateForUser(User $user, int $perPage = 10): LengthAwarePaginator;
 
+    public function countForUser(User $user): int;
+
     public function findById(int $id): ?Project;
 
     /**
