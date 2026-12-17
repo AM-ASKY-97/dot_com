@@ -6,13 +6,7 @@ use Illuminate\Support\Facades\Auth;
 
 uses(RefreshDatabase::class);
 
-const SPA_ORIGIN = 'http://localhost:5173';
-
-beforeEach(function () {
-    $this->withHeader('Origin', SPA_ORIGIN);
-});
-
-it('registers a user, logs them in and returns 201', function () {
+it('registers a user and returns 201 with a working token', function () {
     $response = $this->postJson('/api/register', [
         'name' => 'Sara Ali',
         'email' => 'sara@example.com',
@@ -26,14 +20,18 @@ it('registers a user, logs them in and returns 201', function () {
         'success' => true,
         'message' => 'Registered successfully.',
         'data' => [
-            'id' => $user->id,
-            'name' => 'Sara Ali',
-            'email' => 'sara@example.com',
-            'phone' => '0501234567',
-            'created_at' => $user->created_at->toJSON(),
+            'user' => [
+                'id' => $user->id,
+                'name' => 'Sara Ali',
+                'email' => 'sara@example.com',
+                'phone' => '0501234567',
+                'created_at' => $user->created_at->toJSON(),
+            ],
+            'token' => $response->json('data.token'),
+            'token_type' => 'Bearer',
         ],
     ]);
-    $this->assertAuthenticatedAs($user, 'web');
+    $this->withToken($response->json('data.token'))->getJson('/api/user')->assertOk()->assertJsonPath('data.id', $user->id);
 });
 
 it('returns 422 with the errors of each invalid registration field', function () {
@@ -45,27 +43,19 @@ it('returns 422 with the errors of each invalid registration field', function ()
         ->assertJsonPath('errors.email', ['The email has already been taken.'])
         ->assertJsonValidationErrors(['name', 'email', 'phone', 'password']);
 
-    $this->assertGuest('web');
+    $this->assertDatabaseEmpty('personal_access_tokens');
 });
 
-it('logs in and keeps the session for the next request', function () {
+it('logs in and returns a token that works on protected routes', function () {
     $user = User::factory()->create(['password' => 'password']);
 
-    $this->postJson('/api/login', ['email' => $user->email, 'password' => 'password'])
+    $response = $this->postJson('/api/login', ['email' => $user->email, 'password' => 'password'])
         ->assertOk()
-        ->assertJsonPath('success', true)
-        ->assertJsonPath('data.id', $user->id)
-        ->assertJsonMissingPath('data.password')
-        ->assertCookie(config('session.cookie'));
+        ->assertJsonPath('data.user.id', $user->id)
+        ->assertJsonPath('data.token_type', 'Bearer')
+        ->assertJsonMissingPath('data.user.password');
 
-    $sessionId = session()->getId();
-    Auth::forgetGuards();
-
-    $this->withCredentials()
-        ->withCookie(config('session.cookie'), $sessionId)
-        ->getJson('/api/user')
-        ->assertOk()
-        ->assertJsonPath('data.id', $user->id);
+    $this->withToken($response->json('data.token'))->getJson('/api/user')->assertOk()->assertJsonPath('data.id', $user->id);
 });
 
 it('returns 401 with an email error for incorrect credentials', function () {
@@ -79,7 +69,7 @@ it('returns 401 with an email error for incorrect credentials', function () {
             'errors' => ['email' => ['These credentials do not match our records.']],
         ]);
 
-    $this->assertGuest('web');
+    $this->assertDatabaseEmpty('personal_access_tokens');
 });
 
 it('returns 422 when login fields are missing or malformed', function (array $payload, array $invalidFields) {
@@ -102,21 +92,28 @@ it('returns 429 after five login attempts for the same email', function () {
     $attempt('someone-else@example.com')->assertUnauthorized();
 });
 
-it('logs out and discards the session', function () {
-    $this->actingAs(User::factory()->create())->withSession(['draft' => 'secret']);
+it('logs out only the device that asked', function () {
+    $user = User::factory()->create();
+    $laptop = $user->createToken('laptop')->plainTextToken;
+    $phone = $user->createToken('phone')->plainTextToken;
 
-    $this->postJson('/api/logout')
+    $this->withToken($laptop)->postJson('/api/logout')
         ->assertOk()
-        ->assertExactJson(['success' => true, 'message' => 'Logged out successfully.', 'data' => null])
-        ->assertSessionMissing('draft');
+        ->assertExactJson(['success' => true, 'message' => 'Logged out successfully.', 'data' => null]);
 
-    $this->assertGuest('web');
+    Auth::forgetGuards();
+    $this->withToken($laptop)->getJson('/api/user')->assertUnauthorized();
+    Auth::forgetGuards();
+    $this->withToken($phone)->getJson('/api/user')->assertOk();
 });
 
-it('returns the logged in user', function () {
-    $user = User::factory()->create();
+it('returns 401 for a token older than seven days', function () {
+    config(['sanctum.expiration' => 60 * 24 * 7]);
+    $token = User::factory()->create()->createToken('api')->plainTextToken;
 
-    $this->actingAs($user)->getJson('/api/user')->assertOk()->assertJsonPath('data.email', $user->email);
+    $this->travel(8)->days();
+
+    $this->withToken($token)->getJson('/api/user')->assertUnauthorized();
 });
 
 it('returns 401 to guests', function (string $method, string $uri) {
@@ -125,12 +122,11 @@ it('returns 401 to guests', function (string $method, string $uri) {
         ->assertExactJson(['success' => false, 'message' => 'Unauthenticated.', 'errors' => null]);
 })->with([['GET', '/api/user'], ['POST', '/api/logout']]);
 
-it('allows credentialed requests only from the SPA', function (string $origin, bool $allowed) {
+it('allows browser requests only from the SPA', function (string $origin, bool $allowed) {
     $response = $this->withHeaders(['Origin' => $origin, 'Access-Control-Request-Method' => 'POST'])->options('/api/login');
 
     expect($response->headers->get('Access-Control-Allow-Origin') === $origin)->toBe($allowed);
-    $response->assertHeader('Access-Control-Allow-Credentials', 'true');
 })->with([
-    'SPA' => [SPA_ORIGIN, true],
+    'SPA' => ['http://localhost:5173', true],
     'another site' => ['https://evil.example', false],
 ]);

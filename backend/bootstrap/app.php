@@ -22,8 +22,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->statefulApi();
-
         // There is no login page to redirect to: the SPA handles a 401 itself.
         $middleware->redirectGuestsTo(fn () => null);
     })

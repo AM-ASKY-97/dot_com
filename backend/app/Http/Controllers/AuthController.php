@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
+use App\Models\User;
 use App\Services\AuthService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -18,24 +19,21 @@ class AuthController extends Controller
 
     public function register(RegisterRequest $request): JsonResponse
     {
-        $user = $this->authService->register($request->validated());
+        $login = $this->authService->register($request->validated());
 
-        return ApiResponse::created(UserResource::make($user), 'Registered successfully.');
+        return ApiResponse::created($this->loginData($login), 'Registered successfully.');
     }
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $user = $this->authService->login($request->validated('email'), $request->validated('password'));
+        $login = $this->authService->login($request->validated('email'), $request->validated('password'));
 
-        return ApiResponse::success(UserResource::make($user), 'Logged in successfully.');
+        return ApiResponse::success($this->loginData($login), 'Logged in successfully.');
     }
 
     public function logout(Request $request): JsonResponse
     {
-        $this->authService->logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $this->authService->logout($request->user());
 
         return ApiResponse::success(message: 'Logged out successfully.');
     }
@@ -46,5 +44,18 @@ class AuthController extends Controller
             UserResource::make($this->authService->getAuthenticatedUser()),
             'User retrieved successfully.',
         );
+    }
+
+    /**
+     * @param  array{user: User, token: string}  $login
+     * @return array{user: UserResource, token: string, token_type: string}
+     */
+    private function loginData(array $login): array
+    {
+        return [
+            'user' => UserResource::make($login['user']),
+            'token' => $login['token'],
+            'token_type' => 'Bearer',
+        ];
     }
 }

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Registered in bootstrap/app.php with the "/api" prefix and the "api"
-| middleware group, which starts a session for requests from the SPA.
+| middleware group. Protected routes need an "Authorization: Bearer" token.
 |
 */
 

@@ -9,11 +9,12 @@ use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthService
 {
-    private const string GUARD = 'web';
+    private const string TOKEN_NAME = 'api';
 
     public function __construct(private readonly UserRepositoryInterface $users) {}
 
@@ -21,27 +22,24 @@ class AuthService
      * Creates the account and logs it in.
      *
      * @param  array<string, mixed>  $attributes
+     * @return array{user: User, token: string}
      */
-    public function register(array $attributes): User
+    public function register(array $attributes): array
     {
-        $user = $this->users->create([
+        return DB::transaction(fn (): array => $this->issueToken($this->users->create([
             ...$attributes,
             'password' => Hash::make($attributes['password']),
-        ]);
-
-        Auth::guard(self::GUARD)->login($user);
-
-        return $user;
+        ])));
     }
 
     /**
      * An unknown email and a wrong password fail the same way, so the error does not reveal which it was.
      *
-     * The guard issues a new session ID on login, which prevents session fixation.
+     * @return array{user: User, token: string}
      *
      * @throws InvalidCredentialsException
      */
-    public function login(string $email, string $password): User
+    public function login(string $email, string $password): array
     {
         $user = $this->users->findByEmail($email);
 
@@ -49,14 +47,15 @@ class AuthService
             throw new InvalidCredentialsException;
         }
 
-        Auth::guard(self::GUARD)->login($user);
-
-        return $user;
+        return $this->issueToken($user);
     }
 
-    public function logout(): void
+    /**
+     * Revokes only the token used for this request, so other devices stay logged in.
+     */
+    public function logout(User $user): void
     {
-        Auth::guard(self::GUARD)->logout();
+        $user->currentAccessToken()->delete();
     }
 
     /**
@@ -65,5 +64,18 @@ class AuthService
     public function getAuthenticatedUser(): User
     {
         return Auth::authenticate();
+    }
+
+    /**
+     * The plain text token exists only here; the database stores its hash.
+     *
+     * @return array{user: User, token: string}
+     */
+    private function issueToken(User $user): array
+    {
+        return [
+            'user' => $user,
+            'token' => $user->createToken(self::TOKEN_NAME)->plainTextToken,
+        ];
     }
 }

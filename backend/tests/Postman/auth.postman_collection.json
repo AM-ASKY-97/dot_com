@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Task Manager - Authentication",
-    "description": "Run the requests in order. Postman keeps the session cookie; a collection script copies the CSRF token from its cookie into the X-XSRF-TOKEN header. The Origin header marks requests as coming from the SPA; without it the API does not start a session.",
+    "description": "Run the requests in order. Register and Login save the returned token, and the protected requests send it as a Bearer token.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,33 +10,17 @@
       "value": "http://localhost:8000"
     },
     {
-      "key": "origin",
-      "value": "http://localhost:5173"
-    },
-    {
-      "key": "xsrfToken",
-      "value": ""
-    },
-    {
       "key": "email",
       "value": ""
-    }
-  ],
-  "event": [
+    },
     {
-      "listen": "test",
-      "script": {
-        "type": "text/javascript",
-        "exec": [
-          "const token = pm.cookies.get('XSRF-TOKEN');",
-          "if (token) { pm.collectionVariables.set('xsrfToken', decodeURIComponent(token)); }"
-        ]
-      }
+      "key": "token",
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "1. Get CSRF cookie",
+      "name": "1. Current user as guest",
       "event": [
         {
           "listen": "prerequest",
@@ -47,35 +31,6 @@
             ]
           }
         },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('returns 204', () => pm.response.to.have.status(204));",
-              "pm.test('sets the CSRF cookie', () => pm.expect(pm.cookies.has('XSRF-TOKEN')).to.be.true);"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
-          }
-        ],
-        "url": "{{baseUrl}}/sanctum/csrf-cookie"
-      }
-    },
-    {
-      "name": "2. Current user as guest",
-      "event": [
         {
           "listen": "test",
           "script": {
@@ -93,55 +48,16 @@
           {
             "key": "Accept",
             "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
           }
         ],
-        "url": "{{baseUrl}}/api/user"
-      }
-    },
-    {
-      "name": "3. Register without CSRF token",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('returns 419', () => pm.response.to.have.status(419));",
-              "pm.test('success is false', () => pm.expect(pm.response.json().success).to.equal(false));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/register",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Postman User\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"0501234567\",\n  \"password\": \"password\",\n  \"password_confirmation\": \"password\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
+        "url": "{{baseUrl}}/api/user",
+        "auth": {
+          "type": "noauth"
         }
       }
     },
     {
-      "name": "4. Register with invalid data",
+      "name": "2. Register with invalid data",
       "event": [
         {
           "listen": "test",
@@ -161,14 +77,6 @@
           {
             "key": "Accept",
             "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
-          },
-          {
-            "key": "X-XSRF-TOKEN",
-            "value": "{{xsrfToken}}"
           }
         ],
         "url": "{{baseUrl}}/api/register",
@@ -180,11 +88,14 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "noauth"
         }
       }
     },
     {
-      "name": "5. Register",
+      "name": "3. Register",
       "event": [
         {
           "listen": "test",
@@ -193,7 +104,8 @@
             "exec": [
               "pm.test('returns 201', () => pm.response.to.have.status(201));",
               "pm.test('success is true', () => pm.expect(pm.response.json().success).to.equal(true));",
-              "pm.test('returns the registered user without a password', () => { const { data } = pm.response.json(); pm.expect(data.email).to.equal(pm.collectionVariables.get('email')); pm.expect(data).to.not.have.property('password'); });"
+              "pm.test('returns the registered user without a password', () => { const user = pm.response.json().data.user; pm.expect(user.email).to.equal(pm.collectionVariables.get('email')); pm.expect(user).to.not.have.property('password'); });",
+              "pm.test('returns a token', () => { const { token } = pm.response.json().data; pm.expect(token).to.be.a('string').and.not.empty; pm.collectionVariables.set('token', token); });"
             ]
           }
         }
@@ -204,14 +116,6 @@
           {
             "key": "Accept",
             "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
-          },
-          {
-            "key": "X-XSRF-TOKEN",
-            "value": "{{xsrfToken}}"
           }
         ],
         "url": "{{baseUrl}}/api/register",
@@ -223,11 +127,14 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "noauth"
         }
       }
     },
     {
-      "name": "6. Current user after registering",
+      "name": "4. Current user after registering",
       "event": [
         {
           "listen": "test",
@@ -247,17 +154,23 @@
           {
             "key": "Accept",
             "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
           }
         ],
-        "url": "{{baseUrl}}/api/user"
+        "url": "{{baseUrl}}/api/user",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
-      "name": "7. Logout",
+      "name": "5. Logout",
       "event": [
         {
           "listen": "test",
@@ -276,21 +189,23 @@
           {
             "key": "Accept",
             "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
-          },
-          {
-            "key": "X-XSRF-TOKEN",
-            "value": "{{xsrfToken}}"
           }
         ],
-        "url": "{{baseUrl}}/api/logout"
+        "url": "{{baseUrl}}/api/logout",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
-      "name": "8. Current user after logout",
+      "name": "6. Current user after logout",
       "event": [
         {
           "listen": "test",
@@ -309,17 +224,23 @@
           {
             "key": "Accept",
             "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
           }
         ],
-        "url": "{{baseUrl}}/api/user"
+        "url": "{{baseUrl}}/api/user",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
-      "name": "9. Login with wrong password",
+      "name": "7. Login with wrong password",
       "event": [
         {
           "listen": "test",
@@ -339,14 +260,6 @@
           {
             "key": "Accept",
             "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
-          },
-          {
-            "key": "X-XSRF-TOKEN",
-            "value": "{{xsrfToken}}"
           }
         ],
         "url": "{{baseUrl}}/api/login",
@@ -358,11 +271,14 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "noauth"
         }
       }
     },
     {
-      "name": "10. Login",
+      "name": "8. Login",
       "event": [
         {
           "listen": "test",
@@ -371,7 +287,8 @@
             "exec": [
               "pm.test('returns 200', () => pm.response.to.have.status(200));",
               "pm.test('success is true', () => pm.expect(pm.response.json().success).to.equal(true));",
-              "pm.test('returns the registered user without a password', () => { const { data } = pm.response.json(); pm.expect(data.email).to.equal(pm.collectionVariables.get('email')); pm.expect(data).to.not.have.property('password'); });"
+              "pm.test('returns the registered user without a password', () => { const user = pm.response.json().data.user; pm.expect(user.email).to.equal(pm.collectionVariables.get('email')); pm.expect(user).to.not.have.property('password'); });",
+              "pm.test('returns a token', () => { const { token } = pm.response.json().data; pm.expect(token).to.be.a('string').and.not.empty; pm.collectionVariables.set('token', token); });"
             ]
           }
         }
@@ -382,14 +299,6 @@
           {
             "key": "Accept",
             "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
-          },
-          {
-            "key": "X-XSRF-TOKEN",
-            "value": "{{xsrfToken}}"
           }
         ],
         "url": "{{baseUrl}}/api/login",
@@ -401,11 +310,14 @@
               "language": "json"
             }
           }
+        },
+        "auth": {
+          "type": "noauth"
         }
       }
     },
     {
-      "name": "11. Current user after login",
+      "name": "9. Current user after login",
       "event": [
         {
           "listen": "test",
@@ -425,17 +337,23 @@
           {
             "key": "Accept",
             "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
           }
         ],
-        "url": "{{baseUrl}}/api/user"
+        "url": "{{baseUrl}}/api/user",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
-      "name": "12. Logout again",
+      "name": "10. Logout again",
       "event": [
         {
           "listen": "test",
@@ -454,17 +372,19 @@
           {
             "key": "Accept",
             "value": "application/json"
-          },
-          {
-            "key": "Origin",
-            "value": "{{origin}}"
-          },
-          {
-            "key": "X-XSRF-TOKEN",
-            "value": "{{xsrfToken}}"
           }
         ],
-        "url": "{{baseUrl}}/api/logout"
+        "url": "{{baseUrl}}/api/logout",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     }
   ]

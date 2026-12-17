@@ -6,6 +6,7 @@ use App\Services\AuthService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\PersonalAccessToken;
 
 uses(RefreshDatabase::class);
 
@@ -13,19 +14,28 @@ beforeEach(function () {
     $this->service = app(AuthService::class);
 });
 
-it('registers a user with a hashed password and logs them in', function () {
-    $user = $this->service->register(['name' => 'Sara', 'email' => 'sara@example.com', 'password' => 'password']);
+it('registers a user with a hashed password and returns their token', function () {
+    $result = $this->service->register(['name' => 'Sara', 'email' => 'sara@example.com', 'password' => 'password']);
 
-    $this->assertAuthenticatedAs($user, 'web');
-    expect(Hash::check('password', $user->fresh()->password))->toBeTrue();
+    expect(Hash::check('password', $result['user']->fresh()->password))->toBeTrue()
+        ->and(PersonalAccessToken::findToken($result['token'])->tokenable->is($result['user']))->toBeTrue();
+});
+
+it('does not keep the user when issuing the token fails', function () {
+    PersonalAccessToken::creating(fn () => throw new RuntimeException('Token failed.'));
+
+    expect(fn () => $this->service->register(['name' => 'Sara', 'email' => 'sara@example.com', 'password' => 'password']))
+        ->toThrow(RuntimeException::class);
+
+    $this->assertDatabaseEmpty('users');
 });
 
 it('logs in with the correct password', function () {
     $user = User::factory()->create(['password' => 'password']);
 
-    $this->service->login($user->email, 'password');
+    $result = $this->service->login($user->email, 'password');
 
-    $this->assertAuthenticatedAs($user, 'web');
+    expect(PersonalAccessToken::findToken($result['token'])->tokenable->is($user))->toBeTrue();
 });
 
 it('rejects a wrong password and an unknown email with the same error', function (string $email, string $password) {
@@ -34,19 +44,11 @@ it('rejects a wrong password and an unknown email with the same error', function
     expect(fn () => $this->service->login($email, $password))
         ->toThrow(InvalidCredentialsException::class, 'These credentials do not match our records.');
 
-    $this->assertGuest('web');
+    $this->assertDatabaseEmpty('personal_access_tokens');
 })->with([
     'wrong password' => ['sara@example.com', 'wrong-password'],
     'unknown email' => ['nobody@example.com', 'password'],
 ]);
-
-it('logs out', function () {
-    $this->actingAs(User::factory()->create());
-
-    $this->service->logout();
-
-    $this->assertGuest('web');
-});
 
 it('throws when asked for the authenticated user of a guest', function () {
     expect(fn () => $this->service->getAuthenticatedUser())->toThrow(AuthenticationException::class);
