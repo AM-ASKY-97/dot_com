@@ -31,6 +31,7 @@ class ProjectResource extends JsonResource
             'owner' => UserResource::make($this->whenLoaded('owner')),
             'tasks' => TaskResource::collection($this->whenLoaded('tasks')),
             'tasks_count' => $this->whenCounted('tasks'),
+            'completed_tasks_count' => $this->whenCounted('completed_tasks'),
         ];
     }
 }

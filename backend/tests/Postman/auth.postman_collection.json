@@ -50,7 +50,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/user",
+        "url": "{{baseUrl}}/api/v1/user",
         "auth": {
           "type": "noauth"
         }
@@ -79,7 +79,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/register",
+        "url": "{{baseUrl}}/api/v1/register",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"email\": \"not-an-email\",\n  \"phone\": \"123\",\n  \"password\": \"short\"\n}",
@@ -118,7 +118,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/register",
+        "url": "{{baseUrl}}/api/v1/register",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"name\": \"Postman User\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"0501234567\",\n  \"password\": \"password\",\n  \"password_confirmation\": \"password\"\n}",
@@ -156,7 +156,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/user",
+        "url": "{{baseUrl}}/api/v1/user",
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -191,7 +191,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/logout",
+        "url": "{{baseUrl}}/api/v1/logout",
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -226,7 +226,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/user",
+        "url": "{{baseUrl}}/api/v1/user",
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -262,7 +262,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/login",
+        "url": "{{baseUrl}}/api/v1/login",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"wrong-password\"\n}",
@@ -301,7 +301,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/login",
+        "url": "{{baseUrl}}/api/v1/login",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"password\"\n}",
@@ -339,7 +339,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/user",
+        "url": "{{baseUrl}}/api/v1/user",
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -374,7 +374,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/logout",
+        "url": "{{baseUrl}}/api/v1/logout",
         "auth": {
           "type": "bearer",
           "bearer": [

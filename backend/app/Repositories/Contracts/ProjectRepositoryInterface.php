@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\Contracts;
 
+use App\Enums\TaskStatus;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -22,9 +23,11 @@ interface ProjectRepositoryInterface
     public function findById(int $id): ?Project;
 
     /**
-     * The project with its owner, tasks (each with assignee and tags) and both task counts.
+     * Loads the owner, tasks (newest first, each with assignee and tags) and both task counts.
+     *
+     * The status only filters the listed tasks. The counts always cover the whole project.
      */
-    public function findWithTasks(int $id): ?Project;
+    public function loadDetails(Project $project, ?TaskStatus $taskStatus = null): Project;
 
     /**
      * @param  array<string, mixed>  $attributes

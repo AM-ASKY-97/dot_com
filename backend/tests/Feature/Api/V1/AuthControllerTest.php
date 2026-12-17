@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 uses(RefreshDatabase::class);
 
 it('registers a user and returns 201 with a working token', function () {
-    $response = $this->postJson('/api/register', [
+    $response = $this->postJson('/api/v1/register', [
         'name' => 'Sara Ali',
         'email' => 'sara@example.com',
         'phone' => '0501234567',
@@ -31,13 +31,13 @@ it('registers a user and returns 201 with a working token', function () {
             'token_type' => 'Bearer',
         ],
     ]);
-    $this->withToken($response->json('data.token'))->getJson('/api/user')->assertOk()->assertJsonPath('data.id', $user->id);
+    $this->withToken($response->json('data.token'))->getJson('/api/v1/user')->assertOk()->assertJsonPath('data.id', $user->id);
 });
 
 it('returns 422 with the errors of each invalid registration field', function () {
     User::factory()->create(['email' => 'sara@example.com']);
 
-    $this->postJson('/api/register', ['email' => 'sara@example.com', 'phone' => '123'])
+    $this->postJson('/api/v1/register', ['email' => 'sara@example.com', 'phone' => '123'])
         ->assertUnprocessable()
         ->assertJsonPath('success', false)
         ->assertJsonPath('errors.email', ['The email has already been taken.'])
@@ -49,19 +49,19 @@ it('returns 422 with the errors of each invalid registration field', function ()
 it('logs in and returns a token that works on protected routes', function () {
     $user = User::factory()->create(['password' => 'password']);
 
-    $response = $this->postJson('/api/login', ['email' => $user->email, 'password' => 'password'])
+    $response = $this->postJson('/api/v1/login', ['email' => $user->email, 'password' => 'password'])
         ->assertOk()
         ->assertJsonPath('data.user.id', $user->id)
         ->assertJsonPath('data.token_type', 'Bearer')
         ->assertJsonMissingPath('data.user.password');
 
-    $this->withToken($response->json('data.token'))->getJson('/api/user')->assertOk()->assertJsonPath('data.id', $user->id);
+    $this->withToken($response->json('data.token'))->getJson('/api/v1/user')->assertOk()->assertJsonPath('data.id', $user->id);
 });
 
 it('returns 401 with an email error for incorrect credentials', function () {
     $user = User::factory()->create();
 
-    $this->postJson('/api/login', ['email' => $user->email, 'password' => 'wrong-password'])
+    $this->postJson('/api/v1/login', ['email' => $user->email, 'password' => 'wrong-password'])
         ->assertUnauthorized()
         ->assertExactJson([
             'success' => false,
@@ -73,7 +73,7 @@ it('returns 401 with an email error for incorrect credentials', function () {
 });
 
 it('returns 422 when login fields are missing or malformed', function (array $payload, array $invalidFields) {
-    $this->postJson('/api/login', $payload)->assertUnprocessable()->assertOnlyJsonValidationErrors($invalidFields);
+    $this->postJson('/api/v1/login', $payload)->assertUnprocessable()->assertOnlyJsonValidationErrors($invalidFields);
 })->with([
     'empty' => [[], ['email', 'password']],
     'malformed email' => [['email' => 'sara', 'password' => 'password'], ['email']],
@@ -82,7 +82,7 @@ it('returns 422 when login fields are missing or malformed', function (array $pa
 
 it('returns 429 after five login attempts for the same email', function () {
     $user = User::factory()->create();
-    $attempt = fn (string $email) => $this->postJson('/api/login', ['email' => $email, 'password' => 'wrong-password']);
+    $attempt = fn (string $email) => $this->postJson('/api/v1/login', ['email' => $email, 'password' => 'wrong-password']);
 
     foreach (range(1, 5) as $ignored) {
         $attempt($user->email)->assertUnauthorized();
@@ -97,14 +97,14 @@ it('logs out only the device that asked', function () {
     $laptop = $user->createToken('laptop')->plainTextToken;
     $phone = $user->createToken('phone')->plainTextToken;
 
-    $this->withToken($laptop)->postJson('/api/logout')
+    $this->withToken($laptop)->postJson('/api/v1/logout')
         ->assertOk()
         ->assertExactJson(['success' => true, 'message' => 'Logged out successfully.', 'data' => null]);
 
     Auth::forgetGuards();
-    $this->withToken($laptop)->getJson('/api/user')->assertUnauthorized();
+    $this->withToken($laptop)->getJson('/api/v1/user')->assertUnauthorized();
     Auth::forgetGuards();
-    $this->withToken($phone)->getJson('/api/user')->assertOk();
+    $this->withToken($phone)->getJson('/api/v1/user')->assertOk();
 });
 
 it('returns 401 for a token older than seven days', function () {
@@ -113,17 +113,17 @@ it('returns 401 for a token older than seven days', function () {
 
     $this->travel(8)->days();
 
-    $this->withToken($token)->getJson('/api/user')->assertUnauthorized();
+    $this->withToken($token)->getJson('/api/v1/user')->assertUnauthorized();
 });
 
 it('returns 401 to guests', function (string $method, string $uri) {
     $this->json($method, $uri)
         ->assertUnauthorized()
         ->assertExactJson(['success' => false, 'message' => 'Unauthenticated.', 'errors' => null]);
-})->with([['GET', '/api/user'], ['POST', '/api/logout']]);
+})->with([['GET', '/api/v1/user'], ['POST', '/api/v1/logout']]);
 
 it('allows browser requests only from the SPA', function (string $origin, bool $allowed) {
-    $response = $this->withHeaders(['Origin' => $origin, 'Access-Control-Request-Method' => 'POST'])->options('/api/login');
+    $response = $this->withHeaders(['Origin' => $origin, 'Access-Control-Request-Method' => 'POST'])->options('/api/v1/login');
 
     expect($response->headers->get('Access-Control-Allow-Origin') === $origin)->toBe($allowed);
 })->with([

@@ -18,11 +18,11 @@ it('returns 404 in the error structure for an unknown route', function () {
 });
 
 it('returns 405 in the error structure', function () {
-    $this->getJson('/api/login')->assertMethodNotAllowed()->assertJsonPath('success', false)->assertHeader('Allow');
+    $this->getJson('/api/v1/login')->assertMethodNotAllowed()->assertJsonPath('success', false)->assertHeader('Allow');
 });
 
 it('returns 422 with the first error as the message and every error by field', function () {
-    $this->postJson('/api/login')
+    $this->postJson('/api/v1/login')
         ->assertUnprocessable()
         ->assertExactJson([
             'success' => false,
@@ -35,7 +35,7 @@ it('returns 422 with the first error as the message and every error by field', f
 });
 
 it('returns 401 to a guest whose request does not ask for JSON', function () {
-    $this->get('/api/user')->assertUnauthorized()->assertJsonPath('message', 'Unauthenticated.');
+    $this->get('/api/v1/user')->assertUnauthorized()->assertJsonPath('message', 'Unauthenticated.');
 });
 
 it('returns 500 for a database error and hides its details in production', function () {

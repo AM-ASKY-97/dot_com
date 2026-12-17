@@ -33,7 +33,7 @@ it('counts total and completed tasks without soft deleted ones', function () {
     Task::factory()->for($project)->trashed()->create(['status' => TaskStatus::DONE]);
 
     $listed = $this->projects->paginateForUser($project->owner)->items()[0];
-    $details = $this->projects->findWithTasks($project->id);
+    $details = $this->projects->loadDetails($project, TaskStatus::TODO);
 
     expect($listed)->tasks_count->toBe(3)->completed_tasks_count->toBe(2)
         ->and($details)->tasks_count->toBe(3)->completed_tasks_count->toBe(2);
@@ -52,7 +52,7 @@ it('loads project details in five queries however many tasks there are', functio
     Task::factory()->count(5)->for($project)->for(User::factory(), 'assignee')->hasAttached(Tag::factory())->create();
     $this->expectsDatabaseQueryCount(5);
 
-    $details = $this->projects->findWithTasks($project->id);
+    $details = $this->projects->loadDetails($project);
 
     expect($details->relationLoaded('owner'))->toBeTrue()
         ->and($details->tasks)->toHaveCount(5)
@@ -60,8 +60,7 @@ it('loads project details in five queries however many tasks there are', functio
 });
 
 it('returns null for a project that does not exist', function () {
-    expect($this->projects->findById(999))->toBeNull()
-        ->and($this->projects->findWithTasks(999))->toBeNull();
+    expect($this->projects->findById(999))->toBeNull();
 });
 
 it('creates, updates and deletes a project', function () {

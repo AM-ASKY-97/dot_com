@@ -11,6 +11,7 @@ use App\Repositories\Contracts\ProjectRepositoryInterface;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class EloquentProjectRepository implements ProjectRepositoryInterface
 {
@@ -32,11 +33,18 @@ class EloquentProjectRepository implements ProjectRepositoryInterface
         return Project::find($id);
     }
 
-    public function findWithTasks(int $id): ?Project
+    public function loadDetails(Project $project, ?TaskStatus $taskStatus = null): Project
     {
-        return Project::with(['owner', 'tasks.assignee', 'tasks.tags'])
-            ->withCount($this->taskCounts())
-            ->find($id);
+        return $project
+            ->load([
+                'owner',
+                'tasks' => fn (HasMany $tasks) => $tasks
+                    ->when($taskStatus, fn (Builder $query) => $query->where('status', $taskStatus))
+                    ->orderByDesc('id'),
+                'tasks.assignee',
+                'tasks.tags',
+            ])
+            ->loadCount($this->taskCounts());
     }
 
     public function create(array $attributes): Project

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Symfony\Component\HttpFoundation\Response;
 
 final class ApiResponse
@@ -24,6 +26,28 @@ final class ApiResponse
     public static function created(mixed $data = null, string $message = 'Created successfully.'): JsonResponse
     {
         return self::success($data, $message, Response::HTTP_CREATED);
+    }
+
+    /**
+     * @param  LengthAwarePaginator<int, covariant mixed>  $page
+     * @param  class-string<JsonResource>  $resource  Transforms each item on the page.
+     */
+    public static function paginated(
+        LengthAwarePaginator $page,
+        string $resource,
+        string $message = 'Success.',
+    ): JsonResponse {
+        return response()->json([
+            'success' => true,
+            'message' => $message,
+            'data' => $resource::collection($page->items()),
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+            ],
+        ]);
     }
 
     public static function error(

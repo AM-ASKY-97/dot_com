@@ -10,7 +10,7 @@ use Illuminate\Foundation\Http\FormRequest;
 class StoreProjectRequest extends FormRequest
 {
     /**
-     * Ownership checks arrive with the policies in a later phase.
+     * Any logged in user can create a project. For updates, ProjectPolicy has already checked ownership.
      */
     public function authorize(): bool
     {
@@ -27,7 +27,7 @@ class StoreProjectRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string'],
-            'deadline' => ['nullable', 'date'],
+            'deadline' => ['nullable', 'date', 'after_or_equal:today'],
         ];
     }
 }

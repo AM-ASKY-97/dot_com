@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\TaskStatus;
 use App\Models\Project;
 use App\Models\User;
 use App\Repositories\Contracts\ProjectRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class ProjectService
 {
@@ -23,14 +23,11 @@ class ProjectService
     }
 
     /**
-     * The project with its owner, tasks and task counts.
-     *
-     * @throws ModelNotFoundException<Project>
+     * The project with its owner, task counts and tasks, optionally only those with the given status.
      */
-    public function getProject(int $projectId): Project
+    public function getProject(Project $project, ?TaskStatus $taskStatus = null): Project
     {
-        return $this->projects->findWithTasks($projectId)
-            ?? throw (new ModelNotFoundException)->setModel(Project::class, [$projectId]);
+        return $this->projects->loadDetails($project, $taskStatus);
     }
 
     /**

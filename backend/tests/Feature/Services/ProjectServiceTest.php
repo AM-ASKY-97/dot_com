@@ -4,7 +4,6 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\ProjectService;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -31,11 +30,7 @@ it('returns only the projects the user owns', function () {
 it('returns a project with its tasks', function () {
     $project = Project::factory()->has(Task::factory()->count(2))->create();
 
-    expect($this->service->getProject($project->id)->tasks)->toHaveCount(2);
-});
-
-it('throws when the project does not exist', function () {
-    expect(fn () => $this->service->getProject(999))->toThrow(ModelNotFoundException::class);
+    expect($this->service->getProject($project)->tasks)->toHaveCount(2);
 });
 
 it('updates and deletes a project', function () {
