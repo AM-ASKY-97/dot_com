@@ -1,35 +1,33 @@
-import { LogOut } from 'lucide-react'
 import { useState } from 'react'
-import { Link, Outlet } from 'react-router'
-import { Button } from '../components/ui/Button'
-import { useAuth } from '../hooks/useAuth'
+import { Outlet, useLocation } from 'react-router'
+import { MobileMenu } from './MobileMenu'
+import { SidebarNav } from './SidebarNav'
+import { TopBar } from './TopBar'
 
 export function AppLayout() {
-  const { user, logout } = useAuth()
-  const [isLoggingOut, setIsLoggingOut] = useState(false)
-
-  const handleLogout = () => {
-    setIsLoggingOut(true)
-    void logout()
-  }
+  const { key } = useLocation()
+  // Remembering where the menu was opened closes it on every navigation, including the back button.
+  const [menuOpenedAt, setMenuOpenedAt] = useState<string | null>(null)
 
   return (
     <>
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3">
-          <Link to="/" className="rounded-sm font-semibold text-brand">
-            Task Manager
-          </Link>
-          <p className="ml-auto min-w-0 truncate text-sm text-muted">{user?.name}</p>
-          <Button variant="secondary" onClick={handleLogout} isLoading={isLoggingOut}>
-            {!isLoggingOut && <LogOut aria-hidden className="size-4" />}
-            Log out
-          </Button>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-5 py-8">
-        <Outlet />
-      </main>
+      <a
+        href="#content"
+        className="sr-only z-20 rounded-md bg-surface px-4 py-3 font-medium text-brand focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Skip to content
+      </a>
+      <TopBar onOpenMenu={() => setMenuOpenedAt(key)} />
+      {menuOpenedAt === key && <MobileMenu onClose={() => setMenuOpenedAt(null)} />}
+
+      <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] border-r border-line bg-surface lg:flex">
+          <SidebarNav />
+        </aside>
+        <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-5 py-8 outline-none sm:px-8">
+          <Outlet />
+        </main>
+      </div>
     </>
   )
 }
